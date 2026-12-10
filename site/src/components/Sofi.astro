@@ -1,0 +1,968 @@
+---
+/**
+ * Sofi, a assistente do site: um balão rosa que a pessoa pode arrastar para qualquer lugar.
+ * Responde perguntas prontas (src/i18n/sofi.ts), sem servidor e sem custo.
+ * Pergunta digitada que ela não reconhece vira uma mensagem pronta no WhatsApp.
+ */
+import Icone from "./Icone.astro";
+import SofiMascote from "./SofiMascote.astro";
+import { linkWhatsapp, mensagensWhatsapp } from "../config";
+import { rotas, type Idioma } from "../i18n/ui";
+import { sofi } from "../i18n/sofi";
+import { urlCurriculo } from "../i18n/utils";
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const s = sofi[idioma];
+const curriculo = urlCurriculo(idioma);
+
+// Resolve os destinos especiais em links de verdade.
+function resolver(destino: string) {
+  if (destino === "whatsapp-vaga")
+    return { href: linkWhatsapp(mensagensWhatsapp[idioma].recrutador), externo: true, evento: "whatsapp-recrutador" };
+  if (destino === "whatsapp-orcamento")
+    return { href: linkWhatsapp(mensagensWhatsapp[idioma].cliente), externo: true, evento: "whatsapp-cliente" };
+  if (destino === "curriculo") return curriculo ? { href: curriculo, externo: false, evento: "curriculo", baixar: true } : null;
+  if (destino.startsWith("#")) return { href: `${rotas[idioma].inicio}${destino}`, externo: false };
+  return { href: destino, externo: /^https?:/.test(destino) };
+}
+
+const dados = {
+  saudacao: s.saudacao,
+  maisPerguntas: s.maisPerguntas,
+  naoSei: s.naoSei,
+  naoSeiAcao: s.naoSeiAcao,
+  mensagemWhatsapp: s.mensagemWhatsapp,
+  linkPergunta: linkWhatsapp(""),
+  perguntas: s.perguntas.map((p) => ({
+    id: p.id,
+    pergunta: p.pergunta,
+    palavras: p.palavras,
+    resposta: p.resposta,
+    acoes: (p.acoes ?? [])
+      .map((a) => {
+        const r = resolver(a.destino);
+        return r ? { rotulo: a.rotulo, ...r } : null;
+      })
+      .filter(Boolean),
+  })),
+};
+---
+
+<div class="sofi" data-sofi>
+  <div class="sofi-convite" data-convite hidden>
+    <p>{s.convite}</p>
+    <button type="button" class="sofi-convite-fechar" data-convite-fechar aria-label={s.fechar}>
+      <Icone nome="fechar" />
+    </button>
+  </div>
+
+  <section class="sofi-painel" id="sofi-painel" role="dialog" aria-labelledby="sofi-nome" tabindex="-1" data-painel hidden>
+    <header class="sofi-cabeca" data-alca title={s.arrastar}>
+      <SofiMascote class="sofi-cabeca-avatar" />
+      <div class="sofi-cabeca-texto">
+        <strong id="sofi-nome">{s.nome}</strong>
+        <span>{s.papel}</span>
+      </div>
+      <span class="sofi-alca" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+      </span>
+      <button type="button" class="sofi-fechar" data-fechar aria-label={s.fechar}>
+        <Icone nome="fechar" />
+      </button>
+    </header>
+
+    <div class="sofi-mensagens" role="log" aria-live="polite" data-mensagens></div>
+
+    <div class="sofi-sugestoes" data-sugestoes hidden>
+      <p class="sofi-sugestoes-titulo mono" data-sugestoes-titulo>{s.sugestoes}</p>
+      <div class="sofi-chips" data-chips></div>
+    </div>
+
+    <form class="sofi-form" data-form>
+      <label class="visualmente-oculto" for="sofi-campo">{s.campo}</label>
+      <input id="sofi-campo" type="text" placeholder={s.campo} autocomplete="off" maxlength="300" data-campo />
+      <button type="submit" class="sofi-enviar" aria-label={s.enviar}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </section>
+
+  <button
+    type="button"
+    class="sofi-botao"
+    aria-label={s.abrir}
+    aria-expanded="false"
+    aria-controls="sofi-painel"
+    title={s.arrastar}
+    data-botao
+  >
+    <SofiMascote class="sofi-botao-avatar" />
+  </button>
+
+  <template data-digitando>
+    <div class="msg msg-sofi msg-digitando" aria-label={s.digitando}>
+      <span></span><span></span><span></span>
+    </div>
+  </template>
+</div>
+
+<script type="application/json" id="sofi-dados" set:html={JSON.stringify(dados)} />
+
+<script>
+  type Acao = { rotulo: string; href: string; externo: boolean; evento?: string; baixar?: boolean };
+  type Pergunta = { id: string; pergunta: string; palavras: string[]; resposta: string[]; acoes: Acao[] };
+  type Dados = {
+    saudacao: string[];
+    maisPerguntas: string;
+    naoSei: string[];
+    naoSeiAcao: string;
+    mensagemWhatsapp: string;
+    linkPergunta: string;
+    perguntas: Pergunta[];
+  };
+
+  const raiz = document.querySelector<HTMLElement>("[data-sofi]");
+  const fonte = document.getElementById("sofi-dados");
+  if (raiz && fonte) iniciar(raiz, JSON.parse(fonte.textContent || "{}") as Dados);
+
+  function iniciar(raiz: HTMLElement, dados: Dados) {
+    const $ = <T extends Element = HTMLElement>(sel: string) => raiz.querySelector(sel) as T;
+    const botao = $<HTMLButtonElement>("[data-botao]");
+    const painel = $("[data-painel]");
+    const alca = $("[data-alca]");
+    const mensagens = $("[data-mensagens]");
+    const sugestoes = $("[data-sugestoes]");
+    const sugestoesTitulo = $("[data-sugestoes-titulo]");
+    const chips = $("[data-chips]");
+    const form = $<HTMLFormElement>("[data-form]");
+    const campo = $<HTMLInputElement>("[data-campo]");
+    const convite = $("[data-convite]");
+    const modeloDigitando = $<HTMLTemplateElement>("[data-digitando]");
+    const reduzir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const celular = () => innerWidth < 560;
+    const espera = (ms: number) => new Promise((r) => setTimeout(r, reduzir ? Math.min(ms, 150) : ms));
+
+    let aberto = false;
+    let iniciado = false;
+    let ocupado = false;
+    let respondidas = new Set<string>();
+
+    /* ---------- posição (arrastar para qualquer lugar) ---------- */
+    const MARGEM = 12;
+    const CHAVE = "sofi-posicao";
+    let pos: { x: number; y: number } | null = null; // frações da área livre (0 a 1)
+
+    try {
+      pos = JSON.parse(localStorage.getItem(CHAVE) || "null");
+    } catch {}
+
+    function aplicarPosicao() {
+      if (!pos) return;
+      const t = botao.offsetWidth;
+      const x = MARGEM + pos.x * (innerWidth - t - MARGEM * 2);
+      const y = MARGEM + pos.y * (innerHeight - t - MARGEM * 2);
+      botao.style.left = `${x}px`;
+      botao.style.top = `${y}px`;
+      botao.style.right = "auto";
+      botao.style.bottom = "auto";
+      convite.style.cssText = "";
+      posicionarFlutuante(convite, 300);
+      convite.style.maxHeight = "";
+      if (aberto) posicionarPainel();
+    }
+
+    function moverPara(clienteX: number, clienteY: number, dx: number, dy: number) {
+      const t = botao.offsetWidth;
+      const livreX = innerWidth - t - MARGEM * 2;
+      const livreY = innerHeight - t - MARGEM * 2;
+      const x = Math.min(Math.max(clienteX - dx, MARGEM), MARGEM + livreX);
+      const y = Math.min(Math.max(clienteY - dy, MARGEM), MARGEM + livreY);
+      pos = { x: (x - MARGEM) / livreX, y: (y - MARGEM) / livreY };
+      aplicarPosicao();
+    }
+
+    // Arrasta pelo balão ou pelo topo do painel. Clique sem mover = abre/fecha.
+    function arrastavel(alvo: HTMLElement, aoClicar?: () => void) {
+      let inicio: { x: number; y: number; dx: number; dy: number } | null = null;
+      let arrastando = false;
+      alvo.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || (e.target as HTMLElement).closest("[data-fechar]")) return;
+        const r = botao.getBoundingClientRect();
+        inicio = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top };
+        arrastando = false;
+        alvo.setPointerCapture(e.pointerId);
+      });
+      alvo.addEventListener("pointermove", (e) => {
+        if (!inicio) return;
+        if (!arrastando && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) < 6) return;
+        if (!arrastando) {
+          arrastando = true;
+          raiz.classList.add("arrastando");
+          esconderConvite();
+        }
+        // Se arrastar pelo painel, o balão acompanha mantendo a distância.
+        moverPara(e.clientX, e.clientY, inicio.dx, inicio.dy);
+      });
+      const soltar = () => {
+        if (!inicio) return;
+        if (arrastando) {
+          try {
+            localStorage.setItem(CHAVE, JSON.stringify(pos));
+          } catch {}
+        }
+        inicio = null;
+        raiz.classList.remove("arrastando");
+      };
+      alvo.addEventListener("pointerup", soltar);
+      alvo.addEventListener("pointercancel", soltar);
+      alvo.addEventListener("click", (e) => {
+        if (arrastando) {
+          e.preventDefault();
+          arrastando = false;
+          return;
+        }
+        aoClicar?.();
+      });
+    }
+
+    arrastavel(botao, () => (aberto ? fechar() : abrir()));
+    arrastavel(alca);
+    addEventListener("resize", aplicarPosicao);
+    aplicarPosicao();
+
+    /* Coloca o painel (ou o convite) do lado do balão que tiver mais espaço. */
+    function posicionarFlutuante(el: HTMLElement, largura: number) {
+      const b = botao.getBoundingClientRect();
+      const direita = b.left + b.width / 2 > innerWidth / 2;
+      const embaixo = b.top + b.height / 2 > innerHeight / 2;
+      const w = Math.min(largura, innerWidth - MARGEM * 2);
+      let left = direita ? b.right - w : b.left;
+      left = Math.min(Math.max(left, MARGEM), innerWidth - w - MARGEM);
+      el.style.left = `${left}px`;
+      el.style.width = `${w}px`;
+      if (embaixo) {
+        el.style.top = "auto";
+        el.style.bottom = `${innerHeight - b.top + 12}px`;
+      } else {
+        el.style.bottom = "auto";
+        el.style.top = `${b.bottom + 12}px`;
+      }
+      el.style.maxHeight = `${(embaixo ? b.top : innerHeight - b.bottom) - 12 - MARGEM}px`;
+      el.style.transformOrigin = `${direita ? "right" : "left"} ${embaixo ? "bottom" : "top"}`;
+    }
+
+    function posicionarPainel() {
+      if (celular()) {
+        painel.removeAttribute("style");
+        return;
+      }
+      posicionarFlutuante(painel, 380);
+      painel.style.height = `min(560px, ${painel.style.maxHeight})`;
+    }
+
+    /* ---------- abrir e fechar ---------- */
+    async function abrir() {
+      if (aberto) return;
+      aberto = true;
+      esconderConvite();
+      painel.hidden = false;
+      posicionarPainel();
+      botao.setAttribute("aria-expanded", "true");
+      raiz.classList.add("aberto");
+      requestAnimationFrame(() => requestAnimationFrame(() => painel.classList.add("visivel")));
+      painel.focus({ preventScroll: true });
+      if (!iniciado) {
+        iniciado = true;
+        for (const texto of dados.saudacao) await falar(texto);
+        mostrarSugestoes();
+      }
+    }
+
+    function fechar(devolverFoco = true) {
+      if (!aberto) return;
+      aberto = false;
+      botao.setAttribute("aria-expanded", "false");
+      raiz.classList.remove("aberto");
+      painel.classList.remove("visivel");
+      setTimeout(() => !aberto && (painel.hidden = true), reduzir ? 0 : 220);
+      if (devolverFoco) botao.focus({ preventScroll: true });
+    }
+
+    $("[data-fechar]").addEventListener("click", () => fechar());
+    raiz.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && aberto) fechar();
+    });
+
+    /* ---------- mensagens ---------- */
+    function rolarFim() {
+      mensagens.scrollTo({ top: mensagens.scrollHeight, behavior: reduzir ? "auto" : "smooth" });
+    }
+
+    function bolha(texto: string, de: "sofi" | "pessoa") {
+      const el = document.createElement("div");
+      el.className = `msg msg-${de}`;
+      el.textContent = texto;
+      mensagens.append(el);
+      rolarFim();
+      return el;
+    }
+
+    async function falar(texto: string) {
+      const digitando = modeloDigitando.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      mensagens.append(digitando);
+      rolarFim();
+      await espera(Math.min(450 + texto.length * 9, 1300));
+      digitando.remove();
+      bolha(texto, "sofi");
+      await espera(180);
+    }
+
+    function mostrarAcoes(acoes: Acao[]) {
+      if (!acoes.length) return;
+      const linha = document.createElement("div");
+      linha.className = "msg-acoes";
+      for (const a of acoes) {
+        const link = document.createElement("a");
+        link.className = "msg-acao";
+        link.href = a.href;
+        link.textContent = a.rotulo;
+        if (a.externo) {
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          const seta = document.createElement("span");
+          seta.textContent = "↗";
+          seta.setAttribute("aria-hidden", "true");
+          link.append(seta);
+        }
+        if (a.baixar) link.setAttribute("download", "");
+        if (a.evento) link.dataset.evento = a.evento;
+        if (a.href.includes("#") && !a.externo) link.addEventListener("click", () => celular() && fechar(false));
+        linha.append(link);
+      }
+      mensagens.append(linha);
+      rolarFim();
+    }
+
+    function mostrarSugestoes() {
+      chips.replaceChildren();
+      const restantes = dados.perguntas.filter((p) => !respondidas.has(p.id));
+      for (const p of restantes) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.textContent = p.pergunta;
+        chip.addEventListener("click", () => perguntar(p.pergunta, p));
+        chips.append(chip);
+      }
+      if (respondidas.size > 0) sugestoesTitulo.textContent = dados.maisPerguntas;
+      sugestoes.hidden = restantes.length === 0;
+      sugestoes.classList.remove("entrar");
+      void sugestoes.offsetWidth;
+      sugestoes.classList.add("entrar");
+    }
+
+    const normalizar = (t: string) =>
+      t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+    function encontrar(texto: string): Pergunta | null {
+      const t = normalizar(texto);
+      let melhor: Pergunta | null = null;
+      let pontos = 0;
+      for (const p of dados.perguntas) {
+        const n = p.palavras.filter((k) => t.includes(normalizar(k))).length;
+        if (n > pontos) {
+          pontos = n;
+          melhor = p;
+        }
+      }
+      return melhor;
+    }
+
+    async function perguntar(texto: string, pergunta?: Pergunta | null) {
+      if (ocupado || !texto.trim()) return;
+      ocupado = true;
+      sugestoes.hidden = true;
+      bolha(texto, "pessoa");
+      const p = pergunta ?? encontrar(texto);
+      if (p) {
+        respondidas.add(p.id);
+        for (const parte of p.resposta) await falar(parte);
+        mostrarAcoes(p.acoes);
+      } else {
+        for (const parte of dados.naoSei) await falar(parte);
+        mostrarAcoes([
+          {
+            rotulo: dados.naoSeiAcao,
+            href: dados.linkPergunta + encodeURIComponent(dados.mensagemWhatsapp + texto),
+            externo: true,
+            evento: "whatsapp-sofi",
+          },
+        ]);
+      }
+      await espera(250);
+      mostrarSugestoes();
+      ocupado = false;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const texto = campo.value.trim();
+      campo.value = "";
+      perguntar(texto);
+    });
+
+    /* ---------- convite (uma vez por visita) ---------- */
+    function esconderConvite() {
+      convite.classList.remove("visivel");
+      setTimeout(() => (convite.hidden = true), 200);
+      try {
+        sessionStorage.setItem("sofi-convite", "1");
+      } catch {}
+    }
+    $("[data-convite-fechar]").addEventListener("click", esconderConvite);
+    convite.addEventListener("click", (e) => {
+      if (!(e.target as HTMLElement).closest("[data-convite-fechar]")) abrir();
+    });
+
+    let jaViu = false;
+    try {
+      jaViu = sessionStorage.getItem("sofi-convite") === "1";
+    } catch {}
+    if (!jaViu) {
+      setTimeout(() => {
+        if (aberto) return;
+        convite.hidden = false;
+        posicionarFlutuante(convite, 300);
+        convite.style.maxHeight = "";
+        requestAnimationFrame(() => requestAnimationFrame(() => convite.classList.add("visivel")));
+        raiz.classList.add("acenar");
+        setTimeout(() => raiz.classList.remove("acenar"), 1200);
+      }, 6000);
+    }
+  }
+</script>
+
+<style>
+  .sofi {
+    --sofi-mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --sofi-sair: cubic-bezier(0.4, 0, 1, 1);
+  }
+
+  /* ---------- balão ---------- */
+  .sofi-botao {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 70;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow:
+      0 10px 30px rgba(255, 77, 141, 0.35),
+      0 2px 8px rgba(0, 0, 0, 0.4);
+    cursor: grab;
+    touch-action: none;
+    transition:
+      transform 260ms var(--sofi-mola),
+      box-shadow 200ms ease;
+  }
+
+  .sofi-botao:hover {
+    transform: scale(1.07);
+  }
+
+  .sofi-botao:active {
+    transform: scale(0.94);
+  }
+
+  .sofi-botao :global(.sofi-botao-avatar) {
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .arrastando .sofi-botao {
+    cursor: grabbing;
+    transform: scale(1.12);
+    box-shadow:
+      0 18px 44px rgba(255, 77, 141, 0.45),
+      0 4px 12px rgba(0, 0, 0, 0.45);
+    transition: box-shadow 200ms ease, transform 200ms var(--sofi-mola);
+  }
+
+  .arrastando,
+  .arrastando * {
+    user-select: none;
+  }
+
+  /* Olhos piscam de vez em quando */
+  @media (prefers-reduced-motion: no-preference) {
+    .sofi-botao :global(.olho) {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: piscar-olho 5s infinite;
+    }
+
+    .acenar .sofi-botao {
+      animation: acenar 1s var(--sofi-mola);
+    }
+  }
+
+  @keyframes piscar-olho {
+    0%, 46%, 50%, 100% {
+      transform: scaleY(1);
+    }
+    48% {
+      transform: scaleY(0.1);
+    }
+  }
+
+  @keyframes acenar {
+    0% { transform: rotate(0) scale(1); }
+    20% { transform: rotate(-14deg) scale(1.1); }
+    40% { transform: rotate(10deg) scale(1.1); }
+    60% { transform: rotate(-6deg) scale(1.05); }
+    100% { transform: rotate(0) scale(1); }
+  }
+
+  /* ---------- convite ---------- */
+  .sofi-convite {
+    position: fixed;
+    right: 24px;
+    bottom: 100px;
+    z-index: 69;
+    display: flex;
+    gap: 10px;
+    width: min(300px, calc(100vw - 24px));
+    padding: 14px 10px 14px 16px;
+    border: 1px solid rgba(255, 77, 141, 0.4);
+    border-radius: 18px;
+    background: var(--superficie);
+    color: var(--texto);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.85) translateY(8px);
+    transition:
+      opacity 200ms ease,
+      transform 380ms var(--sofi-mola);
+  }
+
+  .sofi-convite.visivel {
+    opacity: 1;
+    transform: none;
+  }
+
+  .sofi-convite-fechar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--texto-suave);
+  }
+
+  .sofi-convite-fechar:hover {
+    background: var(--superficie-2);
+    color: var(--texto);
+  }
+
+  .sofi-convite-fechar :global(svg) {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* ---------- painel ---------- */
+  .sofi-painel {
+    position: fixed;
+    right: 24px;
+    bottom: 100px;
+    z-index: 71;
+    display: flex;
+    flex-direction: column;
+    width: min(380px, calc(100vw - 24px));
+    height: min(560px, calc(100vh - 130px));
+    border: 1px solid var(--borda);
+    border-radius: 22px;
+    background: var(--bg);
+    box-shadow:
+      0 24px 64px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(255, 77, 141, 0.08);
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.6);
+    transform-origin: right bottom;
+    transition:
+      opacity 180ms var(--sofi-sair),
+      transform 200ms var(--sofi-sair);
+  }
+
+  .sofi-painel:focus {
+    outline: none;
+  }
+
+  .sofi-painel.visivel {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 200ms ease,
+      transform 460ms var(--sofi-mola);
+  }
+
+  .sofi-cabeca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 12px 14px 16px;
+    border-bottom: 1px solid var(--borda);
+    background: var(--rosa);
+    color: var(--sobre-rosa);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .arrastando .sofi-cabeca {
+    cursor: grabbing;
+  }
+
+  .sofi-cabeca :global(.sofi-cabeca-avatar) {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+  }
+
+  .sofi-cabeca-texto {
+    display: grid;
+    flex: 1;
+    line-height: 1.25;
+  }
+
+  .sofi-cabeca-texto strong {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .sofi-cabeca-texto span {
+    font-size: 0.75rem;
+    font-weight: 500;
+    opacity: 0.8;
+  }
+
+  .sofi-alca {
+    width: 18px;
+    height: 18px;
+    opacity: 0.5;
+  }
+
+  .sofi-fechar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.1);
+    color: var(--sobre-rosa);
+    transition: background 160ms ease, transform 200ms var(--sofi-mola);
+  }
+
+  .sofi-fechar:hover {
+    background: rgba(0, 0, 0, 0.2);
+    transform: rotate(90deg);
+  }
+
+  .sofi-fechar:focus-visible {
+    outline-color: var(--sobre-rosa);
+  }
+
+  .sofi-fechar :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* ---------- mensagens ---------- */
+  .sofi-mensagens {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 16px 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .sofi-mensagens :global(.msg) {
+    max-width: 85%;
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    white-space: pre-line;
+    animation: msg-entrar 380ms var(--sofi-mola) both;
+  }
+
+  .sofi-mensagens :global(.msg-sofi) {
+    align-self: flex-start;
+    border-bottom-left-radius: 6px;
+    background: var(--superficie-2);
+    color: var(--texto);
+    transform-origin: left bottom;
+  }
+
+  .sofi-mensagens :global(.msg-pessoa) {
+    align-self: flex-end;
+    border-bottom-right-radius: 6px;
+    background: var(--rosa);
+    color: var(--sobre-rosa);
+    font-weight: 500;
+    transform-origin: right bottom;
+  }
+
+  .sofi-mensagens :global(.msg-digitando) {
+    display: flex;
+    gap: 4px;
+    padding: 14px 16px;
+  }
+
+  .sofi-mensagens :global(.msg-digitando span) {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--texto-fraco);
+    animation: pular-ponto 1s infinite ease-in-out;
+  }
+
+  .sofi-mensagens :global(.msg-digitando span:nth-child(2)) {
+    animation-delay: 0.15s;
+  }
+
+  .sofi-mensagens :global(.msg-digitando span:nth-child(3)) {
+    animation-delay: 0.3s;
+  }
+
+  .sofi-mensagens :global(.msg-acoes) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 2px 0 6px;
+    animation: msg-entrar 380ms var(--sofi-mola) both;
+  }
+
+  .sofi-mensagens :global(.msg-acao) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1.5px solid var(--rosa);
+    border-radius: 999px;
+    color: var(--rosa-texto);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 160ms ease, color 160ms ease, transform 200ms var(--sofi-mola);
+  }
+
+  .sofi-mensagens :global(.msg-acao:hover) {
+    background: var(--rosa);
+    color: var(--sobre-rosa);
+    transform: translateY(-2px);
+  }
+
+  @keyframes msg-entrar {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+    }
+  }
+
+  @keyframes pular-ponto {
+    0%, 60%, 100% {
+      transform: translateY(0);
+      opacity: 0.5;
+    }
+    30% {
+      transform: translateY(-5px);
+      opacity: 1;
+    }
+  }
+
+  /* ---------- sugestões (estilo Duolingo: botões grandes com "relevo") ---------- */
+  .sofi-sugestoes {
+    padding: 8px 16px 2px;
+    border-top: 1px solid var(--borda);
+  }
+
+  .sofi-sugestoes.entrar {
+    animation: msg-entrar 420ms var(--sofi-mola) both;
+  }
+
+  .sofi-sugestoes-titulo {
+    margin-bottom: 8px;
+    color: var(--texto-fraco);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .sofi-chips {
+    display: flex;
+    gap: 8px;
+    margin-inline: -16px;
+    padding: 2px 16px 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 28px), transparent);
+  }
+
+  .sofi-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sofi-chips :global(.chip) {
+    flex: none;
+    scroll-snap-align: start;
+    white-space: nowrap;
+    padding: 8px 14px;
+    border: 1.5px solid var(--borda-forte);
+    border-radius: 14px;
+    background: var(--superficie);
+    box-shadow: 0 3px 0 var(--borda-forte);
+    color: var(--texto);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: left;
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .sofi-chips :global(.chip:hover) {
+    border-color: var(--rosa);
+    box-shadow: 0 3px 0 var(--rosa);
+    color: var(--rosa-texto);
+  }
+
+  .sofi-chips :global(.chip:active) {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--rosa);
+  }
+
+  /* ---------- campo ---------- */
+  .sofi-form {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px 12px;
+    border-top: 1px solid var(--borda);
+  }
+
+  .sofi-form input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1.5px solid var(--borda-forte);
+    border-radius: 999px;
+    background: var(--superficie);
+    color: var(--texto);
+    font: inherit;
+    font-size: 0.875rem;
+  }
+
+  .sofi-form input::placeholder {
+    color: var(--texto-fraco);
+  }
+
+  .sofi-form input:focus-visible {
+    border-color: var(--rosa);
+    outline: none;
+  }
+
+  .sofi-enviar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--rosa);
+    color: var(--sobre-rosa);
+    transition: transform 200ms var(--sofi-mola);
+  }
+
+  .sofi-enviar:hover {
+    transform: scale(1.08);
+  }
+
+  .sofi-enviar:active {
+    transform: scale(0.92);
+  }
+
+  .sofi-enviar svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* ---------- celular: painel vira uma folha embaixo ---------- */
+  @media (max-width: 559px) {
+    .sofi-botao {
+      right: 16px;
+      bottom: 16px;
+      width: 56px;
+      height: 56px;
+    }
+
+    .sofi-painel {
+      inset: auto 8px 8px !important;
+      width: auto !important;
+      height: min(78dvh, 600px) !important;
+      max-height: none !important;
+      transform: translateY(40px) scale(0.96);
+      transform-origin: bottom center !important;
+    }
+
+    .aberto .sofi-botao {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sofi-alca {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sofi-painel,
+    .sofi-painel.visivel,
+    .sofi-convite {
+      transform: none;
+    }
+  }
+
+  @media print {
+    .sofi {
+      display: none;
+    }
+  }
+</style>

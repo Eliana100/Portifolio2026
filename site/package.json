@@ -1,0 +1,19 @@
+{
+  "name": "eliana-silva-portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "imagens": "node scripts/preparar-imagens.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/montserrat": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "astro": "^5.18.2",
+    "sharp": "^0.35.6"
+  }
+}

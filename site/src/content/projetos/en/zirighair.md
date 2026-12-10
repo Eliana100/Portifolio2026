@@ -1,0 +1,49 @@
+---
+titulo: Zirig Hair
+resumo: Complete brand identity for a salon specialized in curly and coily hair, from the logo to the brand guidelines.
+tipo: Real client · freelance
+papel: Brand identity designer
+equipe: Solo project
+area: design
+stack: [Figma, Brand identity, Brand guidelines, Social media]
+capa: ../../../assets/projetos/zirighair/capa.webp
+capaAlt: Brown phone case with the Zirig Hair logo in orange and a strip with the brand's graphic pattern.
+galeria:
+  - src: ../../../assets/projetos/zirighair/cartao.webp
+    alt: Zirig Hair business card.
+  - src: ../../../assets/projetos/zirighair/sacolas.webp
+    alt: Shopping bags with the Zirig Hair identity.
+  - src: ../../../assets/projetos/zirighair/camisetas.webp
+    alt: Uniform T-shirts with the Zirig Hair logo.
+  - src: ../../../assets/projetos/zirighair/caderneta.webp
+    alt: Notebook with the brand pattern.
+  - src: ../../../assets/projetos/zirighair/stories.webp
+    alt: Instagram story templates for Zirig Hair.
+  - src: ../../../assets/projetos/zirighair/instagram.webp
+    alt: Zirig Hair Instagram post grid.
+links: {}
+ordem: 2
+---
+
+## Context
+
+A freelance project for a hair salon. The client needed her own brand, ready to use in the salon and on social media.
+
+## What I delivered
+
+- Logo and variations.
+- Color palette and typography.
+- Brand pattern.
+- Stationery: business card, notebook and contract.
+- Applications: shopping bags, uniform T-shirts and phone case.
+- Instagram post and story templates.
+- Brand guidelines with usage rules.
+
+## Decisions
+
+- **Earthy palette:** brown, orange and terracotta.
+- **Pattern with icons from the salon's world:** curly hair silhouettes, afro picks, crowns and spirals.
+
+## Result
+
+The brand guidelines and all applications were delivered in full.

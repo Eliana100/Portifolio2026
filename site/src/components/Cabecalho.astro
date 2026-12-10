@@ -1,0 +1,275 @@
+---
+import Icone from "./Icone.astro";
+import { t, rotas, type Idioma } from "../i18n/ui";
+import { urlOutroIdioma } from "../i18n/utils";
+
+interface Props {
+  idioma: Idioma;
+  slugProjeto?: string;
+}
+const { idioma, slugProjeto } = Astro.props;
+const txt = t(idioma);
+const inicio = rotas[idioma].inicio;
+const outroIdioma = idioma === "pt" ? "en" : "pt";
+
+const links = [
+  { href: `${inicio}#projetos`, rotulo: txt.nav.projetos },
+  { href: `${inicio}#servicos`, rotulo: txt.nav.servicos },
+  { href: `${inicio}#sobre`, rotulo: txt.nav.sobre },
+  { href: `${inicio}#contato`, rotulo: txt.nav.contato },
+];
+---
+
+<header class="cabecalho" data-cabecalho>
+  <div class="container cabecalho-interno">
+    <a class="marca" href={inicio} aria-label="Eliana Silva">
+      <span class="marca-nome">eliana<span class="marca-ponto">.</span>silva</span>
+      <Icone nome="brilho" class="marca-brilho" />
+    </a>
+
+    <nav class="nav" id="nav-principal" aria-label={txt.nav.principal} data-nav>
+      <ul role="list" class="nav-lista">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} data-fecha-menu>
+                {l.rotulo}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="acoes">
+      <a
+        class="acao acao-idioma"
+        href={urlOutroIdioma(idioma, slugProjeto)}
+        hreflang={outroIdioma === "pt" ? "pt-BR" : "en"}
+        lang={outroIdioma === "pt" ? "pt-BR" : "en"}
+        aria-label={txt.nav.idioma}
+        title={txt.nav.idioma}
+      >
+        {txt.nav.idiomaCurto}
+      </a>
+      <button class="acao" type="button" data-alternar-tema aria-label={txt.nav.tema} title={txt.nav.tema}>
+        <Icone nome="sol" class="icone-sol" />
+        <Icone nome="lua" class="icone-lua" />
+      </button>
+      <button
+        class="acao acao-menu"
+        type="button"
+        aria-controls="nav-principal"
+        aria-expanded="false"
+        data-botao-menu
+        data-rotulo-abrir={txt.nav.menu}
+        data-rotulo-fechar={txt.nav.fecharMenu}
+      >
+        <span class="visualmente-oculto" data-rotulo-menu>{txt.nav.menu}</span>
+        <Icone nome="menu" class="icone-menu" />
+        <Icone nome="fechar" class="icone-fechar" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const botaoMenu = document.querySelector<HTMLButtonElement>("[data-botao-menu]");
+  const nav = document.querySelector<HTMLElement>("[data-nav]");
+  const rotulo = document.querySelector<HTMLElement>("[data-rotulo-menu]");
+
+  const definirMenu = (aberto: boolean) => {
+    if (!botaoMenu || !nav) return;
+    botaoMenu.setAttribute("aria-expanded", String(aberto));
+    nav.classList.toggle("aberto", aberto);
+    document.body.classList.toggle("menu-aberto", aberto);
+    if (rotulo) rotulo.textContent = (aberto ? botaoMenu.dataset.rotuloFechar : botaoMenu.dataset.rotuloAbrir) ?? "";
+  };
+
+  botaoMenu?.addEventListener("click", () => {
+    definirMenu(botaoMenu.getAttribute("aria-expanded") !== "true");
+  });
+  document.querySelectorAll("[data-fecha-menu]").forEach((link) => link.addEventListener("click", () => definirMenu(false)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && nav?.classList.contains("aberto")) {
+      definirMenu(false);
+      botaoMenu?.focus();
+    }
+  });
+  window.matchMedia("(min-width: 800px)").addEventListener("change", (e) => e.matches && definirMenu(false));
+
+  document.querySelector("[data-alternar-tema]")?.addEventListener("click", () => {
+    const novo = document.documentElement.dataset.tema === "claro" ? "escuro" : "claro";
+    document.documentElement.dataset.tema = novo;
+    try {
+      localStorage.setItem("tema", novo);
+    } catch {}
+  });
+
+  // Borda do cabeçalho aparece depois de rolar um pouco.
+  const cabecalho = document.querySelector("[data-cabecalho]");
+  const aoRolar = () => cabecalho?.classList.toggle("rolado", window.scrollY > 8);
+  aoRolar();
+  window.addEventListener("scroll", aoRolar, { passive: true });
+</script>
+
+<style>
+  .cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--linha-grade);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: border-color 200ms ease;
+  }
+
+  .cabecalho.rolado {
+    border-bottom-color: var(--borda);
+  }
+
+  .cabecalho-interno {
+    max-width: none;
+  }
+
+  .cabecalho-interno {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 72px;
+  }
+
+  .marca {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .marca-ponto {
+    color: var(--rosa);
+  }
+
+  .marca :global(.marca-brilho) {
+    width: 14px;
+    height: 14px;
+    color: var(--rosa);
+    transition: transform 300ms ease;
+  }
+
+  .marca:hover :global(.marca-brilho) {
+    transform: rotate(90deg) scale(1.15);
+  }
+
+  .nav {
+    margin-left: auto;
+  }
+
+  .nav-lista {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav-lista a {
+    display: block;
+    padding: 8px 14px;
+    border-radius: var(--raio-p);
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 160ms ease, background-color 160ms ease;
+  }
+
+  .nav-lista a:hover {
+    color: var(--texto);
+  }
+
+  .acoes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .acao {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-p);
+    background: transparent;
+    color: var(--texto-suave);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 160ms ease, border-color 160ms ease;
+  }
+
+  .acao:hover {
+    border-color: var(--borda-forte);
+    color: var(--texto);
+  }
+
+  .acao :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+
+  :global([data-tema="claro"]) .acao :global(.icone-sol),
+  :global(:root:not([data-tema="claro"])) .acao :global(.icone-lua) {
+    display: none;
+  }
+
+  .acao-menu {
+    display: none;
+  }
+
+  .acao-menu[aria-expanded="true"] :global(.icone-menu),
+  .acao-menu[aria-expanded="false"] :global(.icone-fechar) {
+    display: none;
+  }
+
+  @media (max-width: 799px) {
+    .acoes {
+      margin-left: auto;
+    }
+
+    .acao-menu {
+      display: inline-grid;
+    }
+
+    .nav {
+      position: fixed;
+      inset: 72px 0 auto 0;
+      display: none;
+      margin: 0;
+      padding: 12px var(--margem) 24px;
+      border-bottom: 1px solid var(--borda);
+      background: var(--bg);
+    }
+
+    .nav.aberto {
+      display: block;
+    }
+
+    .nav-lista {
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-lista a {
+      padding: 16px 12px;
+      font-size: 0.875rem;
+      color: var(--texto);
+    }
+  }
+</style>

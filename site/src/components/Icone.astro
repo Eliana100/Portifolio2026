@@ -1,0 +1,88 @@
+---
+/** Ícones em SVG inline (sem dependências). */
+interface Props {
+  nome:
+    | "brilho"
+    | "whatsapp"
+    | "email"
+    | "linkedin"
+    | "github"
+    | "discord"
+    | "download"
+    | "sol"
+    | "lua"
+    | "menu"
+    | "fechar"
+    | "externo"
+    | "copiar"
+    | "cadeado";
+  class?: string;
+}
+const { nome, class: classe } = Astro.props;
+---
+
+<svg
+  class={classe}
+  viewBox="0 0 24 24"
+  width="24"
+  height="24"
+  aria-hidden="true"
+  focusable="false"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  {nome === "brilho" && <path fill="currentColor" stroke="none" d="M12 1.5c.5 4.9 2.9 8.2 9.5 10.5-6.6 2.3-9 5.6-9.5 10.5-.5-4.9-2.9-8.2-9.5-10.5C9.1 9.7 11.5 6.4 12 1.5Z" />}
+  {nome === "whatsapp" && (
+    <>
+      <path d="M3.5 20.5 5 16.2A8.5 8.5 0 1 1 8 19.2l-4.5 1.3Z" />
+      <path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.4.8 1.5 2 2.6 2.5.2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.2.3.4 0 .4-.1 1.1-.6 1.5-.5.4-1.3.6-2.2.3-1.1-.3-2.6-1-3.9-2.4-1.3-1.4-1.9-2.8-2-3.6-.1-.7.3-1.3.5-1.6Z" />
+    </>
+  )}
+  {nome === "email" && (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+    </>
+  )}
+  {nome === "linkedin" && (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" />
+    </>
+  )}
+  {nome === "github" && <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />}
+  {nome === "discord" && (
+    <>
+      <path d="M8.5 7.5a13 13 0 0 1 7 0M7 16.5c3 1.5 7 1.5 10 0" />
+      <path d="M15.5 17.5 16.5 19c2-.6 3.7-1.6 5-3 .3-3.7-.5-7.3-2.5-10.5A15 15 0 0 0 15 4l-.5 1M8.5 17.5 7.5 19c-2-.6-3.7-1.6-5-3-.3-3.7.5-7.3 2.5-10.5A15 15 0 0 1 9 4l.5 1" />
+      <circle cx="9" cy="12" r="1" />
+      <circle cx="15" cy="12" r="1" />
+    </>
+  )}
+  {nome === "download" && <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" />}
+  {nome === "sol" && (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </>
+  )}
+  {nome === "lua" && <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z" />}
+  {nome === "menu" && <path d="M4 7h16M4 12h16M4 17h16" />}
+  {nome === "fechar" && <path d="M6 6l12 12M18 6 6 18" />}
+  {nome === "externo" && <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />}
+  {nome === "copiar" && (
+    <>
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+    </>
+  )}
+  {nome === "cadeado" && (
+    <>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  )}
+</svg>

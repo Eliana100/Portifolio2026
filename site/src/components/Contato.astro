@@ -1,0 +1,207 @@
+---
+/**
+ * Chamada para contato: painel central sobre um fundo de grade (inspirado na FIAP).
+ * Um botão para cada público, cada um com a sua mensagem pronta no WhatsApp.
+ */
+import Botao from "./Botao.astro";
+import Icone from "./Icone.astro";
+import { pessoa, mensagensWhatsapp, linkWhatsapp } from "../config";
+import { t, type Idioma } from "../i18n/ui";
+import { destacar, urlCurriculo } from "../i18n/utils";
+
+interface Props {
+  idioma: Idioma;
+  compacto?: boolean; // versão usada no fim das páginas de case
+}
+const { idioma, compacto = false } = Astro.props;
+const txt = t(idioma);
+const msgs = mensagensWhatsapp[idioma];
+const curriculo = urlCurriculo(idioma);
+const titulo = compacto ? txt.caso.ctaTitulo : txt.contato.titulo;
+const texto = compacto ? txt.caso.ctaTexto : txt.contato.texto;
+---
+
+<section class:list={["contato", { compacto }]} id={compacto ? undefined : "contato"} aria-labelledby="contato-titulo">
+  <div class="container contato-grade">
+    <div class="painel">
+      {!compacto && <p class="kicker">{txt.contato.kicker}</p>}
+      <h2 class="titulo-secao" id="contato-titulo" set:html={destacar(titulo)} />
+      <p class="painel-texto">{texto}</p>
+
+      <div class="acoes">
+        <Botao href={linkWhatsapp(msgs.cliente)} externo icone="whatsapp" data-evento="whatsapp-cliente">
+          {txt.contato.cliente.botao}
+        </Botao>
+        <Botao
+          href={linkWhatsapp(msgs.recrutador)}
+          externo
+          variante="espelhado"
+          icone="whatsapp"
+          data-evento="whatsapp-recrutador"
+        >
+          {txt.contato.recrutador.botao}
+        </Botao>
+      </div>
+
+      <div class="extras">
+        <span class="email">
+          <a href={`mailto:${pessoa.email}`} data-evento="email">{pessoa.email}</a>
+          <button
+            class="copiar"
+            type="button"
+            data-copiar={pessoa.email}
+            data-ok={txt.contato.copiado}
+            aria-label={txt.contato.copiar}
+            title={txt.contato.copiar}
+          >
+            <Icone nome="copiar" />
+          </button>
+          <span class="copiar-aviso" role="status" aria-live="polite" data-aviso></span>
+        </span>
+        {
+          curriculo && (
+            <a href={curriculo} download data-evento="curriculo">
+              {txt.nav.curriculo}
+            </a>
+          )
+        }
+        <a href={pessoa.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href={pessoa.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copiar]").forEach((botao) => {
+    botao.addEventListener("click", async () => {
+      const aviso = botao.parentElement?.querySelector<HTMLElement>("[data-aviso]");
+      try {
+        await navigator.clipboard.writeText(botao.dataset.copiar ?? "");
+        if (aviso) {
+          aviso.textContent = botao.dataset.ok ?? "";
+          setTimeout(() => (aviso.textContent = ""), 3000);
+        }
+      } catch {
+        /* Sem permissão de área de transferência: o e-mail continua visível para copiar à mão. */
+      }
+    });
+  });
+</script>
+
+<style>
+  .contato {
+    border-top: 1px solid var(--linha-grade);
+    /* Grade de quadrados de fundo, que some nas bordas. */
+    background-image:
+      linear-gradient(var(--linha-grade) 1px, transparent 1px),
+      linear-gradient(90deg, var(--linha-grade) 1px, transparent 1px);
+    background-size: 120px 120px;
+    background-position: center;
+  }
+
+  .contato-grade {
+    padding-block: clamp(96px, 12vw, 160px);
+  }
+
+  .compacto .contato-grade {
+    padding-block: clamp(72px, 9vw, 112px);
+  }
+
+  .painel {
+    display: grid;
+    justify-items: center;
+    max-width: 760px;
+    margin-inline: auto;
+    padding: clamp(40px, 7vw, 80px) clamp(24px, 6vw, 72px);
+    border: 1px solid var(--borda);
+    background: var(--bg);
+    text-align: center;
+  }
+
+  .painel .titulo-secao {
+    font-size: clamp(1.875rem, 4.2vw, 3rem);
+  }
+
+  .compacto .painel .titulo-secao {
+    font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  }
+
+  .painel-texto {
+    max-width: 46ch;
+    margin-top: 20px;
+    color: var(--texto-suave);
+    font-size: 0.9375rem;
+    line-height: 1.8;
+  }
+
+  .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 40px;
+  }
+
+  .extras {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 28px;
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--borda);
+    font-size: 0.875rem;
+  }
+
+  .extras a {
+    color: var(--texto-suave);
+  }
+
+  .extras a:hover {
+    color: var(--rosa-texto);
+  }
+
+  .email {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .copiar {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-p);
+    background: transparent;
+    color: var(--texto-suave);
+  }
+
+  .copiar:hover {
+    color: var(--rosa-texto);
+    border-color: var(--borda-forte);
+  }
+
+  .copiar :global(svg) {
+    width: 15px;
+    height: 15px;
+  }
+
+  .copiar-aviso {
+    color: var(--rosa-texto);
+    font-size: 0.8125rem;
+  }
+
+  @media (max-width: 560px) {
+    .acoes {
+      width: 100%;
+    }
+
+    .acoes :global(.btn) {
+      flex: 1 1 100%;
+    }
+  }
+</style>

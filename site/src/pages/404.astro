@@ -1,0 +1,30 @@
+---
+import Base from "../layouts/Base.astro";
+import Botao from "../components/Botao.astro";
+import { t } from "../i18n/ui";
+const txt = t("pt");
+---
+
+<Base idioma="pt" titulo={txt.naoEncontrada.titulo} semIndexar>
+  <section class="container nao-encontrada">
+    <p class="kicker">404</p>
+    <h1>{txt.naoEncontrada.titulo}</h1>
+    <p>{txt.naoEncontrada.texto}</p>
+    <Botao href="/">{txt.naoEncontrada.botao}</Botao>
+  </section>
+</Base>
+
+<style>
+  .nao-encontrada {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    padding-block: 120px;
+  }
+  h1 {
+    font-size: clamp(2.25rem, 6vw, 3.5rem);
+  }
+  p:not(.kicker) {
+    color: var(--texto-suave);
+  }
+</style>

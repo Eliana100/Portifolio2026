@@ -1,0 +1,16 @@
+---
+import PaginaCaso from "../../../components/PaginaCaso.astro";
+import { projetosPorIdioma, slugDe } from "../../../i18n/utils";
+
+export async function getStaticPaths() {
+  const projetos = await projetosPorIdioma("en");
+  return projetos.map((projeto, i) => ({
+    params: { slug: slugDe(projeto) },
+    props: { projeto, proximo: projetos[(i + 1) % projetos.length] },
+  }));
+}
+
+const { projeto, proximo } = Astro.props;
+---
+
+<PaginaCaso idioma="en" projeto={projeto} proximo={proximo} />

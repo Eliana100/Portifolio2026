@@ -1,0 +1,455 @@
+/* =========================================================
+   TOKENS
+   Tema escuro é o padrão. O claro é ativado por [data-tema="claro"].
+   O rosa vivo (#FF4D8D) é o mesmo nos dois temas.
+   Para texto rosa sobre fundo claro usamos --rosa-texto, mais escuro.
+   ========================================================= */
+:root {
+  --bg: #050505;
+  --superficie: #0e0e0e;
+  --superficie-2: #161616;
+  --borda: #222222;
+  --borda-forte: #363636;
+  --linha-grade: rgba(255, 255, 255, 0.07);
+  --texto: #f4f4f4;
+  --texto-suave: #a6a6a6; /* 8,4:1 */
+  --texto-fraco: #8c8c8c; /* 6:1 */
+  --rosa: #ff4d8d;
+  --rosa-hover: #ff6ba0;
+  --rosa-texto: #ff4d8d; /* 6,5:1 */
+  --sobre-rosa: #090909;
+  --faisca: #fffdef;
+  --canto: #a8a8a8;
+  --brilho-botao: rgba(255, 255, 255, 0.2);
+
+  /* Montserrat: alternativa gratuita à Gotham, usada pela FIAP. */
+  --fonte: "Montserrat Variable", "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --largura: 1200px;
+  --margem: clamp(20px, 5.2vw, 75px);
+  --raio: 12px;
+  --raio-p: 7px;
+
+  color-scheme: dark;
+}
+
+[data-tema="claro"] {
+  --bg: #faf9f7;
+  --superficie: #ffffff;
+  --superficie-2: #f1efec;
+  --borda: #e6e3df;
+  --borda-forte: #cfcac4;
+  --linha-grade: rgba(0, 0, 0, 0.07);
+  --texto: #111111;
+  --texto-suave: #45454c; /* 9,4:1 */
+  --texto-fraco: #5f5f66; /* 6,2:1 */
+  --rosa-texto: #c2185b; /* 5,6:1 */
+  --faisca: #ff4d8d;
+  --canto: #5f5f66;
+  --brilho-botao: rgba(0, 0, 0, 0.08);
+  color-scheme: light;
+}
+
+/* =========================================================
+   BASE
+   ========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--texto);
+  font-family: var(--fonte);
+  font-size: 1rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+ul[role="list"],
+ol[role="list"] {
+  list-style: none;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--rosa);
+  color: var(--sobre-rosa);
+}
+
+:focus-visible {
+  outline: 2px solid var(--rosa);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visualmente-oculto {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pular {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--raio-p);
+  background: var(--rosa);
+  color: var(--sobre-rosa);
+  font-weight: 700;
+  transform: translateY(-160%);
+  transition: transform 160ms ease;
+}
+
+.pular:focus {
+  transform: none;
+}
+
+.container {
+  width: min(var(--largura), 100% - 2 * var(--margem));
+  margin-inline: auto;
+}
+
+.secao {
+  padding-block: clamp(96px, 12vw, 160px);
+}
+
+/* Linha fina de ponta a ponta entre seções (estilo grade da FIAP). */
+.linha-topo {
+  border-top: 1px solid var(--linha-grade);
+}
+
+/* =========================================================
+   TIPOGRAFIA
+   ========================================================= */
+
+/* Rótulo acima do título da seção: mono, maiúsculo, discreto. */
+.kicker {
+  margin-bottom: 18px;
+  color: var(--texto-fraco);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Título grande, leve e em caixa alta. <strong> destaca uma palavra. */
+.titulo-secao {
+  font-size: clamp(2rem, 4.6vw, 3.5rem);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  line-height: 1.12;
+  text-transform: uppercase;
+}
+
+.titulo-secao strong {
+  font-weight: 600;
+}
+
+.texto-secao {
+  max-width: 54ch;
+  margin-top: 24px;
+  color: var(--texto-suave);
+  font-size: 0.9375rem;
+  line-height: 1.8;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+/* Lista de ferramentas em texto corrido: "HTML · CSS · JavaScript" */
+.stack {
+  color: var(--texto-fraco);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   BOTÕES (estilo do index.html original)
+   ========================================================= */
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: var(--raio-p);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-rotulo {
+  position: relative;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-rotulo svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+/* Rosa com faíscas */
+.btn-rosa {
+  overflow: visible;
+  border: 1px solid var(--rosa);
+  background: var(--rosa);
+  color: var(--sobre-rosa);
+}
+
+.btn-rosa:hover {
+  border-color: var(--rosa-hover);
+  background: transparent;
+  color: var(--rosa-texto);
+  box-shadow: 0 0 20px rgba(255, 77, 141, 0.32);
+}
+
+.btn-rosa .faisca {
+  position: absolute;
+  z-index: -1;
+  color: var(--faisca);
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 700ms cubic-bezier(0.05, 0.83, 0.43, 0.96), opacity 250ms ease;
+}
+
+.btn-rosa .faisca::before {
+  content: "\2726";
+  font-size: 14px;
+}
+
+.btn-rosa .faisca:nth-child(2) { top: 12%; left: 18%; }
+.btn-rosa .faisca:nth-child(3) { top: 55%; left: 28%; }
+.btn-rosa .faisca:nth-child(4) { top: 20%; right: 22%; }
+.btn-rosa .faisca:nth-child(5) { top: 35%; right: 8%; }
+.btn-rosa .faisca:nth-child(6) { top: 5%; left: 53%; }
+.btn-rosa .faisca:nth-child(7) { bottom: 8%; right: 35%; }
+.btn-rosa:hover .faisca { opacity: 1; }
+.btn-rosa:hover .faisca:nth-child(2) { transform: translate(-18px, -17px) scale(1.1); }
+.btn-rosa:hover .faisca:nth-child(3) { transform: translate(-12px, 10px) scale(0.8); }
+.btn-rosa:hover .faisca:nth-child(4) { transform: translate(10px, -16px) scale(0.7); }
+.btn-rosa:hover .faisca:nth-child(5) { transform: translate(16px, 2px) scale(1); }
+.btn-rosa:hover .faisca:nth-child(6) { transform: translate(0, -17px) scale(0.8); }
+.btn-rosa:hover .faisca:nth-child(7) { transform: translate(7px, 11px) scale(0.7); }
+
+/* Espelhado: cantos + brilho (Uiverse.io por tirth_5172 — MIT License) */
+.btn-espelhado {
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+}
+
+.btn-espelhado:focus-visible {
+  outline-offset: 4px;
+}
+
+.btn-brilho {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: var(--brilho-botao);
+  transform: rotate(12deg);
+  filter: blur(6px);
+  transition: left 1000ms ease-in-out;
+}
+
+.btn-espelhado:hover .btn-brilho {
+  left: 125%;
+}
+
+.canto {
+  position: absolute;
+  z-index: 10;
+  width: 50%;
+  height: 20%;
+  border-color: var(--canto);
+  transition: height 300ms ease;
+}
+
+.canto-se {
+  top: 0;
+  left: 0;
+  border-top: 2px solid var(--canto);
+  border-left: 2px solid var(--canto);
+  border-top-left-radius: var(--raio-p);
+}
+
+.canto-sd {
+  top: 0;
+  right: 0;
+  height: 60%;
+  border-top: 2px solid var(--canto);
+  border-right: 2px solid var(--canto);
+  border-top-right-radius: var(--raio-p);
+}
+
+.canto-ie {
+  bottom: 0;
+  left: 0;
+  height: 60%;
+  border-bottom: 2px solid var(--canto);
+  border-left: 2px solid var(--canto);
+  border-bottom-left-radius: var(--raio-p);
+}
+
+.canto-id {
+  right: 0;
+  bottom: 0;
+  border-right: 2px solid var(--canto);
+  border-bottom: 2px solid var(--canto);
+  border-bottom-right-radius: var(--raio-p);
+}
+
+.btn-espelhado:hover .canto-sd,
+.btn-espelhado:hover .canto-ie {
+  height: 90%;
+}
+
+/* Link com seta */
+.link-seta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--texto);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.link-seta:hover {
+  color: var(--rosa-texto);
+}
+
+.link-seta span[aria-hidden] {
+  color: var(--rosa);
+  transition: transform 160ms ease;
+}
+
+.link-seta:hover span[aria-hidden] {
+  transform: translateX(3px);
+}
+
+/* =========================================================
+   ESTRELAS (detalhe da marca)
+   ========================================================= */
+.brilho {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  color: var(--rosa);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brilho {
+    animation: piscar 4.5s ease-in-out infinite;
+  }
+  .brilho:nth-of-type(2) {
+    animation-delay: 1.5s;
+  }
+  .brilho:nth-of-type(3) {
+    animation-delay: 3s;
+  }
+}
+
+@keyframes piscar {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.7) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(20deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

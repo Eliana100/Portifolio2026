@@ -1,0 +1,220 @@
+---
+/**
+ * Rodapé inspirado na FIAP: marca grande à esquerda, colunas de links à direita
+ * e uma linha final com direitos e idioma.
+ */
+import Icone from "./Icone.astro";
+import { pessoa, mensagensWhatsapp, linkWhatsapp } from "../config";
+import { t, rotas, type Idioma } from "../i18n/ui";
+import { projetosPorIdioma, slugDe, urlCurriculo, urlOutroIdioma, urlProjeto } from "../i18n/utils";
+
+interface Props {
+  idioma: Idioma;
+  slugProjeto?: string;
+}
+const { idioma, slugProjeto } = Astro.props;
+const txt = t(idioma);
+const inicio = rotas[idioma].inicio;
+const ano = new Date().getFullYear();
+const projetos = await projetosPorIdioma(idioma);
+const curriculo = urlCurriculo(idioma);
+const pt = idioma === "pt";
+---
+
+<footer class="rodape">
+  <div class="container rodape-grade">
+    <div class="rodape-marca">
+      <a class="marca" href={inicio} aria-label="Eliana Silva">
+        eliana<span>.</span>silva
+        <Icone nome="brilho" class="marca-brilho" />
+      </a>
+      <p class="assinatura">
+        {pt ? "Desenvolvedora front-end e designer UI · São Paulo, Brasil" : "Front-end developer and UI designer · São Paulo, Brazil"}
+      </p>
+      <div class="siga">
+        <span class="coluna-titulo">{pt ? "Siga" : "Follow"}</span>
+        <a href={pessoa.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Icone nome="linkedin" /></a>
+        <a href={pessoa.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Icone nome="github" /></a>
+        <a href={`mailto:${pessoa.email}`} aria-label={txt.contato.email}><Icone nome="email" /></a>
+      </div>
+    </div>
+
+    <nav class="colunas" aria-label={pt ? "Navegação do rodapé" : "Footer navigation"}>
+      <div>
+        <p class="coluna-titulo">{pt ? "Navegação" : "Navigation"}</p>
+        <ul role="list">
+          <li><a href={`${inicio}#projetos`}>{txt.nav.projetos}</a></li>
+          <li><a href={`${inicio}#servicos`}>{txt.nav.servicos}</a></li>
+          <li><a href={`${inicio}#sobre`}>{txt.nav.sobre}</a></li>
+          <li><a href={`${inicio}#contato`}>{txt.nav.contato}</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="coluna-titulo">{txt.nav.projetos}</p>
+        <ul role="list">
+          {projetos.map((p) => <li><a href={urlProjeto(idioma, slugDe(p))}>{p.data.titulo}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="coluna-titulo">{txt.nav.contato}</p>
+        <ul role="list">
+          <li>
+            <a href={linkWhatsapp(mensagensWhatsapp[idioma].cliente)} target="_blank" rel="noopener noreferrer" data-evento="whatsapp-cliente">WhatsApp</a>
+          </li>
+          <li><a href={`mailto:${pessoa.email}`}>{txt.contato.email}</a></li>
+          <li><a href={pessoa.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+          <li><a href={pessoa.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          {curriculo && <li><a href={curriculo} download data-evento="curriculo">{txt.nav.curriculo}</a></li>}
+        </ul>
+      </div>
+    </nav>
+  </div>
+
+  <div class="rodape-base">
+    <div class="container base-interno">
+      <p>© {ano} Eliana Silva. {pt ? "Todos os direitos reservados." : "All rights reserved."}</p>
+      <a href={urlOutroIdioma(idioma, slugProjeto)} hreflang={pt ? "en" : "pt-BR"}>
+        {pt ? "English version" : "Versão em português"}
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .rodape {
+    border-top: 1px solid var(--linha-grade);
+    background: var(--superficie);
+  }
+
+  .rodape-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 64px;
+    padding-block: clamp(72px, 9vw, 112px);
+  }
+
+  .marca {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+    color: var(--rosa-texto);
+    font-family: var(--mono);
+    font-size: clamp(2rem, 4.4vw, 3.25rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .marca span {
+    color: var(--texto);
+  }
+
+  .marca :global(.marca-brilho) {
+    width: 18px;
+    height: 18px;
+    color: var(--rosa);
+  }
+
+  .assinatura {
+    margin-top: 20px;
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+  }
+
+  .siga {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 48px;
+  }
+
+  .siga .coluna-titulo {
+    margin: 0 8px 0 0;
+  }
+
+  .siga a {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--borda-forte);
+    border-radius: 50%;
+    color: var(--texto-suave);
+    transition: color 160ms ease, border-color 160ms ease;
+  }
+
+  .siga a:hover {
+    border-color: var(--rosa);
+    color: var(--rosa-texto);
+  }
+
+  .siga :global(svg) {
+    width: 17px;
+    height: 17px;
+  }
+
+  .colunas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .coluna-titulo {
+    margin-bottom: 18px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .colunas ul {
+    display: grid;
+    gap: 12px;
+  }
+
+  .colunas a {
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  .colunas a:hover {
+    color: var(--rosa-texto);
+  }
+
+  .rodape-base {
+    border-top: 1px solid var(--linha-grade);
+  }
+
+  .base-interno {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-block: 22px;
+    color: var(--texto-fraco);
+    font-size: 0.75rem;
+  }
+
+  .base-interno a {
+    color: var(--texto-fraco);
+  }
+
+  .base-interno a:hover {
+    color: var(--rosa-texto);
+  }
+
+  @media (max-width: 900px) {
+    .rodape-grade {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .colunas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

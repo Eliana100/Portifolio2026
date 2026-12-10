@@ -1,0 +1,328 @@
+---
+import { getImage } from "astro:assets";
+import { render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Botao from "./Botao.astro";
+import CapaCodigo from "./CapaCodigo.astro";
+import Contato from "./Contato.astro";
+import Galeria from "./Galeria.astro";
+import Icone from "./Icone.astro";
+import { t, rotas, type Idioma } from "../i18n/ui";
+import { slugDe, urlProjeto, type Projeto } from "../i18n/utils";
+
+interface Props {
+  idioma: Idioma;
+  projeto: Projeto;
+  proximo: Projeto;
+}
+const { idioma, projeto, proximo } = Astro.props;
+const txt = t(idioma);
+const d = projeto.data;
+const slug = slugDe(projeto);
+const { Content } = await render(projeto);
+const imagemCompartilhar = d.capa ? (await getImage({ src: d.capa, width: 1200, format: "jpg" })).src : undefined;
+
+// A galeria abre a página. Sem galeria, a capa vira a única imagem.
+const telas = d.galeria.length > 0 ? d.galeria : d.capa ? [{ src: d.capa, alt: d.capaAlt ?? d.titulo }] : [];
+
+const fatos = [
+  { rotulo: txt.caso.tipo, valor: d.tipo },
+  { rotulo: txt.caso.papel, valor: d.papel },
+  { rotulo: txt.caso.equipe, valor: d.equipe },
+  { rotulo: txt.caso.ano, valor: d.ano },
+].filter((f) => f.valor);
+
+const links = [
+  d.links.site && { href: d.links.site, rotulo: txt.projetos.site },
+  d.links.codigo && { href: d.links.codigo, rotulo: txt.projetos.codigo },
+  d.links.figma && { href: d.links.figma, rotulo: txt.projetos.figma },
+  d.links.docs && { href: d.links.docs, rotulo: txt.projetos.docs },
+].filter(Boolean) as { href: string; rotulo: string }[];
+---
+
+<Base idioma={idioma} titulo={d.titulo} descricao={d.resumo} imagem={imagemCompartilhar} slugProjeto={slug}>
+  <article class="caso">
+    <header class="container caso-topo">
+      <a class="voltar link-seta" href={`${rotas[idioma].inicio}#projetos`}>
+        <span aria-hidden="true">←</span>
+        {txt.caso.voltar}
+      </a>
+      <p class="kicker">{d.tipo}</p>
+      <h1>{d.titulo}</h1>
+      <p class="caso-resumo">{d.resumo}</p>
+      {
+        (links.length > 0 || d.links.privado) && (
+          <div class="caso-links">
+            {links.map((l, i) => (
+              <Botao href={l.href} externo variante={i === 0 ? "rosa" : "espelhado"} icone="externo">
+                {l.rotulo}
+              </Botao>
+            ))}
+            {d.links.privado && (
+              <span class="privado mono">
+                <Icone nome="cadeado" /> {txt.projetos.privado}
+              </span>
+            )}
+          </div>
+        )
+      }
+    </header>
+
+    {
+      telas.length > 0 ? (
+        <Galeria idioma={idioma} titulo={txt.caso.galeria} itens={telas} />
+      ) : (
+        <div class="container caso-capa">
+          <div class="capa-codigo">
+            <CapaCodigo titulo={d.titulo} arquivos={d.arquivos ?? []} />
+          </div>
+        </div>
+      )
+    }
+
+    <div class="container caso-grade">
+      <aside class="ficha" aria-label={d.titulo}>
+        <dl>
+          {
+            fatos.map((f) => (
+              <div>
+                <dt class="mono">{f.rotulo}</dt>
+                <dd>{f.valor}</dd>
+              </div>
+            ))
+          }
+          <div>
+            <dt class="mono">{txt.caso.stack}</dt>
+            <dd>{d.stack.join(" · ")}</dd>
+          </div>
+        </dl>
+      </aside>
+
+      <div class="conteudo">
+        <Content />
+      </div>
+    </div>
+
+    <nav class="container proximo-wrap" aria-label={txt.caso.proximo}>
+      <a class="proximo" href={urlProjeto(idioma, slugDe(proximo))}>
+        <span class="mono">{txt.caso.proximo}</span>
+        <strong>{proximo.data.titulo} <span aria-hidden="true">→</span></strong>
+      </a>
+    </nav>
+  </article>
+  <Contato idioma={idioma} compacto />
+</Base>
+
+<style>
+  .caso-topo {
+    padding-block: clamp(32px, 6vw, 64px) 40px;
+  }
+
+  .voltar {
+    display: flex;
+    width: fit-content;
+    margin-bottom: 40px;
+    color: var(--texto-suave);
+    font-size: 0.9375rem;
+  }
+
+  h1 {
+    font-size: clamp(2.25rem, 5.4vw, 4rem);
+    font-weight: 300;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+
+  .caso-resumo {
+    max-width: 56ch;
+    margin-top: 16px;
+    color: var(--texto-suave);
+    font-size: 1.0625rem;
+  }
+
+  .caso-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .privado {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--texto-fraco);
+    font-size: 0.8125rem;
+  }
+
+  .privado :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+
+  .caso-capa :global(img),
+  .capa-codigo {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+  }
+
+  .capa-codigo {
+    aspect-ratio: 16 / 7;
+  }
+
+  .caso-grade {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 80px);
+    padding-block: clamp(48px, 7vw, 80px);
+  }
+
+  .ficha dl {
+    position: sticky;
+    top: 96px;
+    display: grid;
+    gap: 20px;
+  }
+
+  .ficha dt {
+    margin-bottom: 4px;
+    color: var(--texto-fraco);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .ficha dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  /* Texto do case vindo do Markdown */
+  .conteudo {
+    max-width: 64ch;
+    font-size: 0.9375rem;
+    line-height: 1.75;
+  }
+
+  .conteudo :global(h2) {
+    margin: 56px 0 14px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .conteudo :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .conteudo :global(p),
+  .conteudo :global(ul),
+  .conteudo :global(ol) {
+    margin-bottom: 14px;
+    color: var(--texto-suave);
+  }
+
+  .conteudo :global(ul),
+  .conteudo :global(ol) {
+    display: grid;
+    gap: 8px;
+    padding-left: 1.25em;
+  }
+
+  .conteudo :global(li::marker) {
+    color: var(--rosa);
+  }
+
+  .conteudo :global(strong) {
+    color: var(--texto);
+  }
+
+  .conteudo :global(code) {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--superficie-2);
+    font-family: var(--mono);
+    font-size: 0.9em;
+  }
+
+  .conteudo :global(pre) {
+    margin-bottom: 14px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-p);
+    background: #0f0f12 !important;
+  }
+
+  .conteudo :global(pre code) {
+    padding: 0;
+    background: none;
+  }
+
+
+
+
+
+
+  .proximo-wrap {
+    padding-bottom: clamp(72px, 9vw, 112px);
+  }
+
+  .proximo {
+    display: grid;
+    gap: 4px;
+    padding: 24px 32px;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    text-decoration: none;
+    transition: border-color 160ms ease;
+  }
+
+  .proximo:hover {
+    border-color: var(--rosa);
+  }
+
+  .proximo span.mono {
+    color: var(--texto-fraco);
+    font-size: 0.8125rem;
+  }
+
+  .proximo strong {
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .proximo strong span {
+    color: var(--rosa);
+  }
+
+  @media (max-width: 860px) {
+    .caso-grade {
+      grid-template-columns: 1fr;
+    }
+
+    .ficha dl {
+      position: static;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ficha dl > div:last-child {
+      grid-column: 1 / -1;
+    }
+
+
+    .capa-codigo {
+      aspect-ratio: 4 / 3;
+    }
+
+    .proximo {
+      padding: 24px;
+    }
+
+  }
+</style>

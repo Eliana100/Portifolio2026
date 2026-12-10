@@ -1,0 +1,49 @@
+---
+/**
+ * Botões do site, vindos do index.html original:
+ * - "rosa": fundo rosa; no hover, faíscas (✦) saem do botão.
+ * - "espelhado": cantos que se alongam e um brilho que atravessa o botão no hover.
+ *   (Baseado em Uiverse.io por tirth_5172 — MIT License)
+ */
+import type { HTMLAttributes } from "astro/types";
+import Icone from "./Icone.astro";
+
+type NomeIcone = Parameters<typeof Icone>[0]["nome"];
+
+interface Props extends HTMLAttributes<"a"> {
+  href: string;
+  variante?: "rosa" | "espelhado";
+  icone?: NomeIcone;
+  externo?: boolean;
+}
+
+const { href, variante = "rosa", icone, externo = false, class: classe, ...resto } = Astro.props;
+const atributosExternos = externo ? { target: "_blank", rel: "noopener noreferrer" } : {};
+---
+
+<a class:list={["btn", `btn-${variante}`, classe]} href={href} {...atributosExternos} {...resto}>
+  <span class="btn-rotulo">
+    {icone && <Icone nome={icone} />}
+    <slot />
+  </span>
+  {
+    variante === "rosa" ? (
+      <>
+        <span class="faisca" aria-hidden="true" />
+        <span class="faisca" aria-hidden="true" />
+        <span class="faisca" aria-hidden="true" />
+        <span class="faisca" aria-hidden="true" />
+        <span class="faisca" aria-hidden="true" />
+        <span class="faisca" aria-hidden="true" />
+      </>
+    ) : (
+      <>
+        <span class="btn-brilho" aria-hidden="true" />
+        <span class="canto canto-se" aria-hidden="true" />
+        <span class="canto canto-sd" aria-hidden="true" />
+        <span class="canto canto-ie" aria-hidden="true" />
+        <span class="canto canto-id" aria-hidden="true" />
+      </>
+    )
+  }
+</a>

@@ -1,0 +1,117 @@
+---
+import "@fontsource-variable/montserrat";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../styles/global.css";
+import Cabecalho from "../components/Cabecalho.astro";
+import Rodape from "../components/Rodape.astro";
+import Sofi from "../components/Sofi.astro";
+import { pessoa } from "../config";
+import { t, type Idioma } from "../i18n/ui";
+import { urlOutroIdioma } from "../i18n/utils";
+
+interface Props {
+  idioma: Idioma;
+  titulo?: string;
+  descricao?: string;
+  imagem?: string; // caminho absoluto da imagem de compartilhamento
+  slugProjeto?: string;
+  semIndexar?: boolean;
+}
+
+const { idioma, titulo, descricao, imagem, slugProjeto, semIndexar = false } = Astro.props;
+const txt = t(idioma);
+const tituloFinal = titulo ? `${titulo} — Eliana Silva` : txt.meta.titulo;
+const descricaoFinal = descricao ?? txt.meta.descricao;
+const site = Astro.site ?? new URL("https://eliana-silva.vercel.app");
+const canonica = new URL(Astro.url.pathname, site).href;
+const alternativa = new URL(urlOutroIdioma(idioma, slugProjeto), site).href;
+const imagemCompartilhar = new URL(imagem ?? "/og.png", site).href;
+const lang = idioma === "pt" ? "pt-BR" : "en";
+
+// Dados estruturados para o Google entender quem é a pessoa do site.
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: pessoa.nome,
+  alternateName: pessoa.apelido,
+  jobTitle: txt.meta.cargoSchema,
+  url: site.href,
+  email: `mailto:${pessoa.email}`,
+  address: { "@type": "PostalAddress", addressLocality: "São Paulo", addressRegion: "SP", addressCountry: "BR" },
+  sameAs: [pessoa.linkedin, pessoa.github],
+  knowsAbout: ["Front-end", "UI Design", "UX Design", "HTML", "CSS", "JavaScript", "Figma", "Brand identity"],
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloFinal}</title>
+    <meta name="description" content={descricaoFinal} />
+    <meta name="author" content={pessoa.nome} />
+    {semIndexar && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonica} />
+    <link rel="alternate" hreflang={lang} href={canonica} />
+    <link rel="alternate" hreflang={idioma === "pt" ? "en" : "pt-BR"} href={alternativa} />
+    <link rel="alternate" hreflang="x-default" href={idioma === "pt" ? canonica : alternativa} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Eliana Silva" />
+    <meta property="og:title" content={tituloFinal} />
+    <meta property="og:description" content={descricaoFinal} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={imagemCompartilhar} />
+    <meta property="og:locale" content={idioma === "pt" ? "pt_BR" : "en_US"} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="theme-color" content="#0a0a0b" />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+    <!-- Aplica o tema salvo antes de pintar a página (evita piscar). Padrão: escuro. -->
+    <script is:inline>
+      try {
+        if (localStorage.getItem("tema") === "claro") document.documentElement.dataset.tema = "claro";
+      } catch {}
+    </script>
+
+    {
+      import.meta.env.PROD && (
+        <>
+          <script is:inline>
+            window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+          </script>
+          <script is:inline defer src="/_vercel/insights/script.js" />
+        </>
+      )
+    }
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">{txt.nav.pular}</a>
+    <Cabecalho idioma={idioma} slugProjeto={slugProjeto} />
+    <main id="conteudo" tabindex="-1">
+      <slot />
+    </main>
+    <Rodape idioma={idioma} slugProjeto={slugProjeto} />
+    <Sofi idioma={idioma} />
+
+    <script>
+      // Conta cliques importantes (WhatsApp, currículo) no Vercel Analytics.
+      document.addEventListener("click", (evento) => {
+        const alvo = (evento.target as HTMLElement).closest<HTMLElement>("[data-evento]");
+        const va = (window as any).va;
+        if (alvo && typeof va === "function") va("event", { name: alvo.dataset.evento });
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>
