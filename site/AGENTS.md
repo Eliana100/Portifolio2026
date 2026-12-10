@@ -122,7 +122,7 @@ Campos (ver `src/content.config.ts`):
 | `stack` | lista de ferramentas (o cartão mostra as 4 primeiras) |
 | `capa`, `capaAlt` | imagem do cartão na home. No case, só aparece se não houver `galeria` |
 | `arquivos` | lista de arquivos para a capa "editor de código" (quando não há imagem) |
-| `galeria` | lista `{ src, alt, legenda? }`. **É a primeira coisa do case.** Imagens altas (altura maior que 0,8 × a largura, como prints de página inteira) ganham rolagem interna e o botão "Rolar página" automaticamente |
+| `galeria` | lista `{ src, alt, legenda? }`. **É a primeira coisa do case.** Imagens altas (altura maior que 0,8 × a largura, como prints de página inteira) ganham rolagem interna e o botão "Rolar página" automaticamente. Item com `video: /videos/x.mp4` vira player, e o `src` dele é a capa do vídeo |
 | `links` | `codigo`, `site`, `figma`, `docs` (URLs) e `privado: true` |
 | `destaque` | cartão grande no topo da lista |
 | `ordem` | posição (1 = primeiro) |
@@ -143,6 +143,16 @@ Comentários `<!-- COMPLETAR -->` / `<!-- CONFIRMAR -->` marcam o que ela ainda 
    Se o site estiver no ar, `links.site`. Se o Figma puder ser público, `links.figma`.
 5. Se o projeto serve de exemplo para um serviço, aponte `servicos.itens[].caso` em `ui.ts` para o slug.
 6. `npm run build` e confira a página `/projetos/<slug>/`.
+
+**Originais:** imagens e vídeos em tamanho original ficam **fora do repositório**, em
+`../../Portifolio/img/` (os novos em `../../Portifolio/img/originais-novos/<slug>/`). No site entram
+só as versões em WebP (largura máx. 1440–1600 px, qualidade ~80).
+
+**Vídeo:** comprima antes (ex.: `ffmpeg -i entrada.mp4 -c:v libx264 -preset slow -crf 28
+-pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k public/videos/<slug>.mp4`; o vídeo do Nova
+Fit caiu de 43 MB para 3,7 MB), tire um quadro para a capa (`-ss 3 -frames:v 1`), salve a capa em
+WebP em `src/assets/projetos/<slug>/` e adicione na galeria:
+`{ src: <capa>, video: /videos/<slug>.mp4, alt: "..." }`. O player usa `preload="none"`.
 
 ---
 
@@ -243,6 +253,7 @@ capa em `https://raw.githubusercontent.com/<usuário>/<repo>/main/capa.png`.
   README diz 4, currículo antigo 7, página Sobre do Moove mostra 8).
 - Foto do topo tem só 336 px de largura (fica um pouco suave em telas grandes): trocar por uma
   versão maior quando houver.
-- Novo projeto: site WordPress da **Amplifique** (freelance real), com telas do Figma.
+- Amplifique: ano. O site (amplifiquestudio.com) saiu do ar, então o case não tem link.
+- Nova Fit é só estudo de caso de design (sem código, sem cliente): não descrever como site desenvolvido.
 - Depois: domínio próprio, Search Console, páginas por serviço para SEO, versão em espanhol,
   imagem final da Sofi.

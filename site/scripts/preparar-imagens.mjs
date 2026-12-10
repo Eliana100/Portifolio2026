@@ -34,9 +34,7 @@ const IMAGENS = [
   ["zirighair-5-caderneta.png", "projetos/zirighair/caderneta.webp"],
   ["zirighair-7-storys.png", "projetos/zirighair/stories.webp"],
   ["zirighair-8-instagram.png", "projetos/zirighair/instagram.webp"],
-  ["thermokids.svg", "projetos/thermokids/capa.webp"],
   ["capa_lunna.svg", "projetos/lunna/capa.webp"],
-  ["Matérias_Mapas.svg", "projetos/lunna/telas.webp"],
   ["capa_novafit.svg", "projetos/nova-fit/capa.webp"],
 ];
 

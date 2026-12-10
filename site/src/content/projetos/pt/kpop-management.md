@@ -10,7 +10,7 @@ stack: [Java 17, Programação orientada a objetos]
 arquivos: [Main.java, Banda.java, Membro.java, Manager.java, README.md]
 links:
   codigo: https://github.com/Eliana100/K-Pop-Management-System
-ordem: 6
+ordem: 7
 ---
 
 ## Contexto

@@ -10,6 +10,8 @@ stack: [Figma, Identidade visual, Manual de marca, Social media]
 capa: ../../../assets/projetos/zirighair/capa.webp
 capaAlt: Capa de celular marrom com o logotipo Zirig Hair em laranja e uma faixa com o padrão gráfico da marca.
 galeria:
+  - src: ../../../assets/projetos/zirighair/elementos-visuais.webp
+    alt: "Elementos visuais da marca: pente garfo, espiral, coroa e cabelo afro, com o significado de cada um e a paleta de cores."
   - src: ../../../assets/projetos/zirighair/cartao.webp
     alt: Cartão de visita da Zirig Hair.
   - src: ../../../assets/projetos/zirighair/sacolas.webp
@@ -23,7 +25,7 @@ galeria:
   - src: ../../../assets/projetos/zirighair/instagram.webp
     alt: Grade de posts do Instagram da Zirig Hair.
 links: {}
-ordem: 2
+ordem: 3
 ---
 
 ## Contexto

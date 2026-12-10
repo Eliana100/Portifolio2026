@@ -22,7 +22,8 @@ const projetos = defineCollection({
       // Para projetos sem imagem: lista de arquivos exibida como "editor de código".
       arquivos: z.array(z.string()).optional(),
       galeria: z
-        .array(z.object({ src: image(), alt: z.string(), legenda: z.string().optional() }))
+        // Para vídeo: `video` é o caminho em public/ (ex.: /videos/x.mp4) e `src` é a capa do vídeo.
+        .array(z.object({ src: image(), alt: z.string(), legenda: z.string().optional(), video: z.string().optional() }))
         .default([]),
       links: z
         .object({

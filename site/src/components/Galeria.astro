@@ -5,6 +5,7 @@
  * - "Rolar página" desce a tela sozinho e para quando a pessoa mexe.
  * - Setas, miniaturas, teclado (← →) e deslizar no celular.
  * - Clique na tela (ou "Tela cheia") abre um modal sem sair do site.
+ * - Item com `video` (arquivo em public/) vira um player; a imagem `src` é a capa do vídeo.
  * Sem JavaScript, as imagens aparecem uma embaixo da outra.
  */
 import type { ImageMetadata } from "astro";
@@ -15,7 +16,7 @@ import type { Idioma } from "../i18n/ui";
 interface Props {
   idioma: Idioma;
   titulo: string;
-  itens: { src: ImageMetadata; alt: string; legenda?: string }[];
+  itens: { src: ImageMetadata; alt: string; legenda?: string; video?: string }[];
 }
 const { idioma, titulo, itens } = Astro.props;
 const pt = idioma === "pt";
@@ -29,6 +30,7 @@ const txt = {
   miniaturas: pt ? "Escolher tela" : "Choose screen",
   dica: pt ? "Role dentro da janela para ver a página inteira" : "Scroll inside the window to see the whole page",
   ver: pt ? "Ver tela" : "View screen",
+  video: pt ? "vídeo" : "video",
 };
 
 // Tela "comprida" = mais alta que a janela (proporção 16:10).
@@ -38,7 +40,7 @@ const telas = await Promise.all(
     return {
       ...item,
       numero: String(i + 1).padStart(2, "0"),
-      longa: item.src.height / item.src.width > 0.8,
+      longa: !item.video && item.src.height / item.src.width > 0.8,
       grande: grande.src,
     };
   }),
@@ -79,18 +81,26 @@ const total = String(telas.length).padStart(2, "0");
             data-slide
             data-grande={tela.grande}
             data-longa={tela.longa ? "1" : undefined}
+            data-video={tela.video}
+            data-alt={tela.alt}
             aria-roledescription={pt ? "tela" : "screen"}
             aria-label={`${tela.numero} / ${total}`}
           >
-            <div class="slide-botao" data-abrir>
-              <Image
-                src={tela.src}
-                alt={tela.alt}
-                widths={[640, 960, 1280, 1600].filter((w) => w <= tela.src.width)}
-                sizes="(min-width: 1300px) 1200px, 100vw"
-                loading={i === 0 ? "eager" : "lazy"}
-              />
-            </div>
+            {tela.video ? (
+              <video class="slide-video" controls playsinline preload="none" poster={tela.grande} aria-label={tela.alt}>
+                <source src={tela.video} type="video/mp4" />
+              </video>
+            ) : (
+              <div class="slide-botao" data-abrir>
+                <Image
+                  src={tela.src}
+                  alt={tela.alt}
+                  widths={[640, 960, 1280, 1600].filter((w) => w <= tela.src.width)}
+                  sizes="(min-width: 1300px) 1200px, 100vw"
+                  loading={i === 0 ? "eager" : "lazy"}
+                />
+              </div>
+            )}
             {tela.legenda && <figcaption class="visualmente-oculto">{tela.legenda}</figcaption>}
           </figure>
         ))
@@ -120,11 +130,12 @@ const total = String(telas.length).padStart(2, "0");
             type="button"
             class="miniatura"
             data-miniatura={i}
-            aria-label={`${txt.ver} ${tela.numero}: ${tela.alt}`}
+            aria-label={`${txt.ver} ${tela.numero}${tela.video ? ` (${txt.video})` : ""}: ${tela.alt}`}
             aria-current={i === 0 ? "true" : undefined}
           >
             <Image src={tela.src} alt="" widths={[240]} sizes="120px" loading="lazy" />
             <span class="mono">{tela.numero}</span>
+            {tela.video && <span class="play" aria-hidden="true">▶</span>}
           </button>
         ))}
       </div>
@@ -144,6 +155,7 @@ const total = String(telas.length).padStart(2, "0");
     </div>
     <div class="modal-rolagem" data-modal-rolagem>
       <img class="modal-img" data-modal-img alt="" decoding="async" />
+      <video class="modal-video" data-modal-video controls playsinline preload="none" hidden></video>
     </div>
     {
       telas.length > 1 && (
@@ -179,6 +191,8 @@ const total = String(telas.length).padStart(2, "0");
     const anuncio = $("[data-anuncio]");
     const modal = $("[data-modal]");
     const modalImg = $("[data-modal-img]");
+    const modalVideo = $("[data-modal-video]");
+    const pausarVideos = () => [...$$("video")].forEach((v) => v.pause());
     const modalRolagem = $("[data-modal-rolagem]");
     const modalNome = $("[data-modal-nome]");
     const modalContador = $("[data-modal-contador]");
@@ -189,8 +203,7 @@ const total = String(telas.length).padStart(2, "0");
     let animacao = 0;
 
     const textoDe = (i) => {
-      const img = slides[i].querySelector("img");
-      return slides[i].querySelector("figcaption")?.textContent || img?.alt || "";
+      return slides[i].querySelector("figcaption")?.textContent || slides[i].dataset.alt || "";
     };
 
     // ---- rolagem automática da tela comprida ----
@@ -223,6 +236,7 @@ const total = String(telas.length).padStart(2, "0");
     // ---- troca de tela ----
     function mostrar(i, anunciar = true) {
       pararRolagem();
+      pausarVideos();
       atual = (i + total) % total;
       slides.forEach((s, n) => s.classList.toggle("ativo", n === atual));
       miniaturas.forEach((m, n) => n === atual ? m.setAttribute("aria-current", "true") : m.removeAttribute("aria-current"));
@@ -250,6 +264,7 @@ const total = String(telas.length).padStart(2, "0");
     palco.addEventListener("scroll", () => (dica.hidden = true), { passive: true });
 
     raiz.querySelector(".janela").addEventListener("keydown", (e) => {
+      if (e.target instanceof HTMLVideoElement) return; // setas controlam o vídeo
       if (e.key === "ArrowLeft") { e.preventDefault(); mostrar(atual - 1); }
       if (e.key === "ArrowRight") { e.preventDefault(); mostrar(atual + 1); }
     });
@@ -269,6 +284,20 @@ const total = String(telas.length).padStart(2, "0");
     function preencherModal() {
       const s = slides[atual];
       modal.classList.toggle("longa", !!s.dataset.longa);
+      const video = s.dataset.video;
+      modalImg.hidden = !!video;
+      modalVideo.hidden = !video;
+      if (video) {
+        modal.classList.remove("carregando");
+        if (modalVideo.dataset.src !== video) {
+          modalVideo.dataset.src = video;
+          modalVideo.poster = s.dataset.grande;
+          modalVideo.src = video;
+        }
+        modalNome.textContent = textoDe(atual);
+        modalContador.textContent = `${dois(atual + 1)} / ${dois(total)}`;
+        return;
+      }
       const pequena = s.querySelector("img");
       // Abre na hora com a imagem que já está na página e troca pela nítida quando carregar.
       const temPequena = pequena?.complete && pequena.naturalWidth > 0;
@@ -290,6 +319,8 @@ const total = String(telas.length).padStart(2, "0");
     }
     function abrir() {
       pararRolagem();
+      const noPalco = slides[atual].querySelector("video");
+      if (noPalco && !noPalco.paused) noPalco.pause();
       preencherModal();
       modal.showModal();
       document.documentElement.classList.add("sem-rolagem");
@@ -298,6 +329,7 @@ const total = String(telas.length).padStart(2, "0");
     function fechar() {
       if (!modal.open) return;
       modal.classList.remove("aberto");
+      pausarVideos();
       const fim = () => {
         modal.close();
         document.documentElement.classList.remove("sem-rolagem");
@@ -311,6 +343,7 @@ const total = String(telas.length).padStart(2, "0");
       if (e.target === modal || e.target === modalRolagem) fechar();
     });
     modal.addEventListener("keydown", (e) => {
+      if (e.target instanceof HTMLVideoElement) return;
       if (e.key === "ArrowLeft") { e.preventDefault(); mostrar(atual - 1); }
       if (e.key === "ArrowRight") { e.preventDefault(); mostrar(atual + 1); }
     });
@@ -466,6 +499,37 @@ const total = String(telas.length).padStart(2, "0");
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+
+  .slide-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    object-fit: contain;
+  }
+
+  .miniatura .play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    padding-left: 2px;
+    border-radius: 50%;
+    background: var(--rosa);
+    color: var(--sobre-rosa);
+    font-size: 0.625rem;
+  }
+
+  .modal-video {
+    width: min(1200px, 100%);
+    max-height: calc(100dvh - 120px);
+    border-radius: 8px;
+    background: #000;
   }
 
   .slide.longa,

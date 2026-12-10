@@ -9,6 +9,8 @@ stack: [Figma, Brand identity, Brand guidelines, Social media]
 capa: ../../../assets/projetos/zirighair/capa.webp
 capaAlt: Brown phone case with the Zirig Hair logo in orange and a strip with the brand's graphic pattern.
 galeria:
+  - src: ../../../assets/projetos/zirighair/elementos-visuais.webp
+    alt: "Brand visual elements: afro pick, spiral, crown and afro hair, with the meaning of each one and the color palette."
   - src: ../../../assets/projetos/zirighair/cartao.webp
     alt: Zirig Hair business card.
   - src: ../../../assets/projetos/zirighair/sacolas.webp
@@ -22,7 +24,7 @@ galeria:
   - src: ../../../assets/projetos/zirighair/instagram.webp
     alt: Zirig Hair Instagram post grid.
 links: {}
-ordem: 2
+ordem: 3
 ---
 
 ## Context

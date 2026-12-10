@@ -103,7 +103,7 @@ export const sofi: Record<
         palavras: ["tecnologia", "stack", "ferramenta", "linguagem", "react", "java", "javascript", "html", "css", "figma", "sql", "node", "back"],
         resposta: [
           "No dia a dia: HTML, CSS, JavaScript, Figma, Git e GitHub, sempre com acessibilidade (WCAG).",
-          "Já usou em projetos: Supabase, Bootstrap, Design System, AWS e React.",
+          "Já usou em projetos: React, WordPress, Supabase, Bootstrap, Design System e AWS.",
           "Está estudando: Java, Node.js com Express, APIs REST, PostgreSQL e MySQL. O objetivo dela é se tornar full stack.",
         ],
         acoes: [{ rotulo: "Ver a seção Sobre", destino: "#sobre" }],
@@ -111,10 +111,10 @@ export const sofi: Record<
       {
         id: "projetos",
         pergunta: "Que projetos ela já fez?",
-        palavras: ["projeto", "portfolio", "trabalho", "case", "moove", "zirig", "thermokids", "lunna", "exemplo"],
+        palavras: ["projeto", "portfolio", "trabalho", "case", "moove", "zirig", "quadra", "amplifique", "lunna", "exemplo"],
         resposta: [
           "Os principais:",
-          "• Moove: SaaS de planejamento financeiro para viagens, que ela criou e liderou.\n• Zirig Hair: identidade visual completa para um salão (cliente real).\n• ThermoKids: site feito num desafio real no Grupo Casas Bahia.",
+          "• Moove: SaaS de planejamento financeiro para viagens, que ela criou e liderou.\n• Quadra Livre: app full stack de reserva de quadras, onde ela fez o módulo de Reservas (React + API).\n• Zirig Hair: identidade visual completa para um salão (cliente real).\n• Amplifique Estúdio: site em WordPress para um estúdio de podcast (cliente real).",
           "Cada case mostra o problema, o papel dela e as decisões que tomou.",
         ],
         acoes: [{ rotulo: "Ver projetos", destino: "#projetos" }],
@@ -216,7 +216,7 @@ export const sofi: Record<
         palavras: ["tech", "stack", "tool", "language", "react", "java", "javascript", "html", "css", "figma", "sql", "node", "back"],
         resposta: [
           "Day to day: HTML, CSS, JavaScript, Figma, Git and GitHub, always with accessibility (WCAG) in mind.",
-          "Used in projects: Supabase, Bootstrap, Design Systems, AWS and React.",
+          "Used in projects: React, WordPress, Supabase, Bootstrap, Design Systems and AWS.",
           "Currently learning: Java, Node.js with Express, REST APIs, PostgreSQL and MySQL. Her goal is to become a full-stack developer.",
         ],
         acoes: [{ rotulo: "See the About section", destino: "#sobre" }],
@@ -224,10 +224,10 @@ export const sofi: Record<
       {
         id: "projetos",
         pergunta: "What projects has she done?",
-        palavras: ["project", "portfolio", "work", "case", "moove", "zirig", "thermokids", "lunna", "example"],
+        palavras: ["project", "portfolio", "work", "case", "moove", "zirig", "quadra", "amplifique", "lunna", "example"],
         resposta: [
           "The main ones:",
-          "• Moove: a financial planning SaaS for travel, which she created and led.\n• Zirig Hair: a full brand identity for a hair salon (real client).\n• ThermoKids: a website built for a real challenge at Grupo Casas Bahia.",
+          "• Moove: a financial planning SaaS for travel, which she created and led.\n• Quadra Livre: a full-stack court booking app, where she built the Bookings module (React + API).\n• Zirig Hair: a full brand identity for a hair salon (real client).\n• Amplifique Estúdio: a WordPress website for a podcast studio (real client).",
           "Each case study shows the problem, her role and the decisions she made.",
         ],
         acoes: [{ rotulo: "See projects", destino: "#projetos" }],

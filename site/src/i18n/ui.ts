@@ -81,7 +81,7 @@ export const ui = {
           titulo: "Sites e landing pages",
           texto: "Do layout no Figma ao site publicado, responsivo e acessível. Em código ou em WordPress, para você editar o conteúdo.",
           entrega: "Protótipo, site publicado e orientação de uso.",
-          caso: "nova-fit",
+          caso: "amplifique",
         },
         {
           id: "interfaces",
@@ -115,7 +115,7 @@ export const ui = {
       habilidadesTitulo: "Ferramentas",
       habilidades: [
         { grupo: "Uso no dia a dia", itens: ["HTML", "CSS", "JavaScript", "Figma", "Git e GitHub", "Acessibilidade (WCAG)"] },
-        { grupo: "Já usei em projetos", itens: ["Supabase", "Bootstrap", "Design System", "AWS", "React"] },
+        { grupo: "Já usei em projetos", itens: ["React", "WordPress", "Supabase", "Bootstrap", "Design System", "AWS"] },
         { grupo: "Estudando", itens: ["Java", "Node.js e Express", "APIs REST", "PostgreSQL", "MySQL"] },
       ],
       trajetoriaTitulo: "Trajetória",
@@ -241,7 +241,7 @@ export const ui = {
           titulo: "Websites and landing pages",
           texto: "From the Figma layout to the published site, responsive and accessible. Hand-coded or on WordPress, so you can edit the content.",
           entrega: "Prototype, published website and usage guidance.",
-          caso: "nova-fit",
+          caso: "amplifique",
         },
         {
           id: "interfaces",
@@ -275,7 +275,7 @@ export const ui = {
       habilidadesTitulo: "Tools",
       habilidades: [
         { grupo: "Daily use", itens: ["HTML", "CSS", "JavaScript", "Figma", "Git and GitHub", "Accessibility (WCAG)"] },
-        { grupo: "Used in projects", itens: ["Supabase", "Bootstrap", "Design System", "AWS", "React"] },
+        { grupo: "Used in projects", itens: ["React", "WordPress", "Supabase", "Bootstrap", "Design System", "AWS"] },
         { grupo: "Learning", itens: ["Java", "Node.js and Express", "REST APIs", "PostgreSQL", "MySQL"] },
       ],
       trajetoriaTitulo: "Timeline",
