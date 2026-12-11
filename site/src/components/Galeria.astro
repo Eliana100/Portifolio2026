@@ -50,9 +50,11 @@ const telas = await Promise.all(
   }),
 );
 const total = String(telas.length).padStart(2, "0");
+// Sem telas compridas, a janela segue a proporção das imagens (sem faixas pretas no celular).
+const soLargas = !telas.some((t) => t.longa);
 ---
 
-<section class="container galeria" aria-labelledby="galeria-titulo" data-galeria>
+<section class:list={["container galeria", { "so-largas": soLargas }]} aria-labelledby="galeria-titulo" data-galeria>
   <div class="galeria-cabeca">
     <h2 id="galeria-titulo" class="galeria-titulo">{titulo}</h2>
     {
@@ -934,6 +936,11 @@ const total = String(telas.length).padStart(2, "0");
   @media (max-width: 640px) {
     .palco {
       height: clamp(260px, 56vh, 460px);
+    }
+
+    .so-largas .palco {
+      height: auto;
+      aspect-ratio: 16 / 10;
     }
 
     .seta {

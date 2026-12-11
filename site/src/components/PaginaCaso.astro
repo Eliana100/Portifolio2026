@@ -93,7 +93,11 @@ const links = [
           }
           <div>
             <dt class="mono">{txt.caso.stack}</dt>
-            <dd>{d.stack.join(" · ")}</dd>
+            <dd>
+              {d.stack.map((item, i) => (
+                <>{i > 0 && " · "}<span class="ferramenta">{item}</span></>
+              ))}
+            </dd>
           </div>
         </dl>
       </aside>
@@ -201,6 +205,10 @@ const links = [
     line-height: 1.5;
   }
 
+  .ficha .ferramenta {
+    white-space: nowrap;
+  }
+
   /* Texto do case vindo do Markdown */
   .conteudo {
     max-width: 64ch;
@@ -304,6 +312,8 @@ const links = [
   @media (max-width: 860px) {
     .caso-grade {
       grid-template-columns: 1fr;
+      gap: 56px; /* respiro entre a ficha e o texto do case */
+      padding-top: 0; /* a galeria acima já deixa espaço suficiente */
     }
 
     .ficha dl {

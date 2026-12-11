@@ -168,6 +168,7 @@ const meta = [d.ano, d.tipo].filter(Boolean).join(" · ");
   .ferramenta {
     color: var(--rosa-texto);
     font-weight: 500;
+    white-space: nowrap; /* "Manual de marca" não quebra no meio */
   }
 
   .cartao-rodape {
@@ -178,6 +179,7 @@ const meta = [d.ano, d.tipo].filter(Boolean).join(" · ");
     gap: 12px;
     margin-top: auto;
     padding-top: 14px;
+    min-height: 46px; /* "Ver case" na mesma altura com ou sem links ao lado */
   }
 
   .cartao:hover .link-seta {
