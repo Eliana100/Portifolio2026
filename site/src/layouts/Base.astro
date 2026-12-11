@@ -23,7 +23,7 @@ const { idioma, titulo, descricao, imagem, slugProjeto, semIndexar = false } = A
 const txt = t(idioma);
 const tituloFinal = titulo ? `${titulo} — Eliana Silva` : txt.meta.titulo;
 const descricaoFinal = descricao ?? txt.meta.descricao;
-const site = Astro.site ?? new URL("https://eliana-silva.vercel.app");
+const site = Astro.site ?? new URL("https://eliana-silva-site.vercel.app");
 const canonica = new URL(Astro.url.pathname, site).href;
 const alternativa = new URL(urlOutroIdioma(idioma, slugProjeto), site).href;
 const imagemCompartilhar = new URL(imagem ?? "/og.png", site).href;

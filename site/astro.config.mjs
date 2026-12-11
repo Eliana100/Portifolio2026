@@ -5,7 +5,7 @@ import removerSecoesVazias from "./src/lib/remover-secoes-vazias.mjs";
 
 export default defineConfig({
   // Troque pelo endereço definitivo quando tiver o domínio próprio.
-  site: "https://eliana-silva.vercel.app",
+  site: "https://eliana-silva-site.vercel.app",
   trailingSlash: "ignore",
   i18n: {
     defaultLocale: "pt",

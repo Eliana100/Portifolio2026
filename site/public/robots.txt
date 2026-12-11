@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://eliana-silva.vercel.app/sitemap-index.xml
+Sitemap: https://eliana-silva-site.vercel.app/sitemap-index.xml
