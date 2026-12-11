@@ -135,7 +135,16 @@ export const POST: APIRoute = async ({ request, clientAddress, url }) => {
 
   // Só aceita pedidos vindos do próprio site.
   const origem = request.headers.get("origin");
-  if (origem && new URL(origem).host !== url.host) return json({ erro: "origem" }, 403);
+  // Na Vercel a função enxerga um endereço interno, então vale o domínio do site (astro.config),
+  // o endereço pedido pelo navegador e qualquer deploy deste projeto (*-elianas-projects…vercel.app).
+  const permitidos = new Set(
+    [import.meta.env.SITE, `https://${request.headers.get("x-forwarded-host") ?? ""}`, `https://${request.headers.get("host") ?? ""}`, url.origin]
+      .map((u) => { try { return new URL(u).host; } catch { return ""; } })
+      .filter(Boolean),
+  );
+  const hostOrigem = origem ? new URL(origem).host : "";
+  const doProjeto = /^portifolio2026-site(-[a-z0-9]+-elianas-projects-1a79705c)?\.vercel\.app$/.test(hostOrigem);
+  if (origem && !permitidos.has(hostOrigem) && !doProjeto) return json({ erro: "origem" }, 403);
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || clientAddress || "?";
   if (passouDoLimite(ip)) return json({ erro: "limite" }, 429);
