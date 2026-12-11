@@ -36,6 +36,12 @@ npm run imagens      # converte imagens originais em WebP (ver seção 6)
   Se a página continuar velha, pare o servidor, apague `.astro/` e `node_modules/.vite/` e
   rode `npm run dev` de novo. O OneDrive também pode travar `dist/` (erro `EPERM`) se um
   `astro preview` ficar aberto.
+- **Modo escuro forçado do celular:** a meta `color-scheme` (Base.astro, trocada pelo botão de
+  tema), `color-scheme: only dark/only light` e a regra `prefers-color-scheme` no global.css
+  fazem o Chrome e o app Google respeitarem as cores do site. Não remova. O **Samsung Internet**
+  escurece qualquer site mesmo assim; só resolve no aparelho (Labs → "Usar tema escuro do site").
+  Para testar sem celular: Edge headless com `--force-dark-mode --enable-features=WebContentsForceDark`.
+  No celular: `npx astro preview --host 0.0.0.0` e abrir `http://<IP do PC>:4321` no mesmo Wi-Fi.
 - **Front matter YAML:** textos com `:` (dois-pontos) precisam de aspas, senão o build quebra.
   Ex.: `alt: "Resultado: valor da viagem"`.
 

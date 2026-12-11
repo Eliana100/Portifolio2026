@@ -52,6 +52,19 @@
   color-scheme: only light;
 }
 
+/*
+  O Samsung Internet ignora o color-scheme acima: ele só deixa de escurecer
+  a página por conta própria quando o CSS declara um tema escuro com
+  prefers-color-scheme. Esta regra existe para isso; os valores repetem o
+  tema escuro padrão e não mudam nada visualmente.
+*/
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --bg: #050505;
+    --texto: #f4f4f4;
+  }
+}
+
 /* =========================================================
    BASE
    ========================================================= */
