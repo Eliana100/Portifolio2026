@@ -31,7 +31,8 @@
   --raio: 12px;
   --raio-p: 7px;
 
-  color-scheme: dark;
+  /* "only" impede o navegador de aplicar o próprio modo escuro por cima. */
+  color-scheme: only dark;
 }
 
 [data-tema="claro"] {
@@ -48,7 +49,7 @@
   --faisca: #ff4d8d;
   --canto: #5f5f66;
   --brilho-botao: rgba(0, 0, 0, 0.08);
-  color-scheme: light;
+  color-scheme: only light;
 }
 
 /* =========================================================

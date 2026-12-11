@@ -101,6 +101,9 @@ const links = [
   document.querySelector("[data-alternar-tema]")?.addEventListener("click", () => {
     const novo = document.documentElement.dataset.tema === "claro" ? "escuro" : "claro";
     document.documentElement.dataset.tema = novo;
+    // Mantém o navegador avisado do tema (evita o modo escuro forçado do celular).
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", novo === "claro" ? "only light" : "dark light");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", novo === "claro" ? "#faf9f7" : "#050505");
     try {
       localStorage.setItem("tema", novo);
     } catch {}

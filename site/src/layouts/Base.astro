@@ -69,13 +69,24 @@ const schema = {
     <meta property="og:locale" content={idioma === "pt" ? "pt_BR" : "en_US"} />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <meta name="theme-color" content="#0a0a0b" />
+    <!--
+      Diz ao navegador que o site já tem tema escuro. Sem isso, o modo escuro
+      do Samsung Internet e do Chrome no Android recolore a página por conta
+      própria (rosa vira vermelho, Sofi fica apagada, tema claro escurece).
+      O valor é trocado para "only light" quando o tema claro está ativo.
+    -->
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#050505" />
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
 
     <!-- Aplica o tema salvo antes de pintar a página (evita piscar). Padrão: escuro. -->
     <script is:inline>
       try {
-        if (localStorage.getItem("tema") === "claro") document.documentElement.dataset.tema = "claro";
+        if (localStorage.getItem("tema") === "claro") {
+          document.documentElement.dataset.tema = "claro";
+          document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", "only light");
+          document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#faf9f7");
+        }
       } catch {}
     </script>
 
