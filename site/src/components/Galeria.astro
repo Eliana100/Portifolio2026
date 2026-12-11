@@ -31,7 +31,8 @@ const txt = {
   telaCheia: pt ? "Tela cheia" : "Full screen",
   fechar: pt ? "Fechar" : "Close",
   miniaturas: pt ? "Escolher tela" : "Choose screen",
-  dica: pt ? "/* role para ver a página inteira */" : "/* scroll to see the whole page */",
+  dica: pt ? "Esta tela é comprida: role dentro da janela para ver a página inteira." : "This is a long screen: scroll inside the window to see the whole page.",
+  dicaBotao: pt ? "Rolar" : "Scroll",
   ver: pt ? "Ver tela" : "View screen",
   video: pt ? "vídeo" : "video",
 };
@@ -110,10 +111,10 @@ const total = String(telas.length).padStart(2, "0");
         ))
       }
       </div>
-      <p class="dica mono" data-dica hidden aria-hidden="true">
-        <span>{txt.dica}</span>
-        <span class="dica-seta">↓</span>
-      </p>
+      <div class="dica" data-dica hidden>
+        <p>{txt.dica}</p>
+        <button type="button" class="dica-botao" data-dica-rolar>{txt.dicaBotao} <span aria-hidden="true">↓</span></button>
+      </div>
     </div>
 
     {
@@ -254,6 +255,10 @@ const total = String(telas.length).padStart(2, "0");
       if (s.dataset.longa) s.addEventListener("scroll", () => { if (s === slides[atual]) dica.hidden = true; }, { passive: true });
     });
     botaoRolar.addEventListener("click", rolar);
+    $("[data-dica-rolar]").addEventListener("click", () => {
+      dica.hidden = true;
+      if (!animacao) rolar();
+    });
 
     // ---- troca de tela ----
     // moverTrilho = false quando a própria pessoa deslizou (o trilho já está no lugar).
@@ -577,41 +582,87 @@ const total = String(telas.length).padStart(2, "0");
     height: auto;
   }
 
-  /* Aviso de tela comprida: comentário de código sobre um degradê, como o resto do site. */
+  /*
+    Aviso de tela comprida: cartão flutuante no estilo do aviso de cookies do
+    portfólio antigo (vidro escuro, borda rosa, cantos bem redondos, brilho rosa,
+    sobe ao aparecer e flutua de leve).
+  */
   .dica {
     position: absolute;
-    inset: auto 0 0;
+    bottom: 18px;
+    left: 50%;
     z-index: 1;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 2px;
-    padding: 56px 16px 14px;
-    background: linear-gradient(to top, var(--bg) 35%, transparent);
-    color: var(--texto-suave);
-    font-size: 0.75rem;
-    text-align: center;
-    pointer-events: none;
+    gap: 16px;
+    width: max-content;
+    max-width: calc(100% - 28px);
+    padding: 12px 12px 12px 22px;
+    border: 1.5px solid var(--rosa);
+    border-radius: 32px;
+    background: color-mix(in srgb, var(--superficie) 86%, transparent);
+    box-shadow: 0 10px 30px rgba(255, 77, 141, 0.25);
+    color: var(--texto);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    transform: translateX(-50%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 
   .dica[hidden] {
     display: none;
   }
 
-  .dica-seta {
-    color: var(--rosa-texto);
-    font-size: 0.9375rem;
+  .dica-botao {
+    flex: none;
+    min-height: 40px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--rosa);
+    color: var(--sobre-rosa);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    transition: transform 160ms ease, background 160ms ease;
+  }
+
+  .dica-botao:hover {
+    background: var(--rosa-hover);
+    transform: scale(1.05);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .dica-seta {
-      animation: descer 1.6s ease-in-out infinite;
+    .dica {
+      animation:
+        dica-entrar 600ms cubic-bezier(0.4, 0, 0.2, 1),
+        dica-flutuar 4s ease-in-out 600ms infinite;
     }
   }
 
-  @keyframes descer {
+  @keyframes dica-entrar {
+    from {
+      opacity: 0;
+      transform: translateX(-50%) translateY(24px);
+    }
+  }
+
+  @keyframes dica-flutuar {
     50% {
-      transform: translateY(4px);
+      transform: translateX(-50%) translateY(-6px);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .dica {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      width: calc(100% - 24px);
+      padding: 14px 16px;
+      border-radius: 22px;
+      font-size: 0.8125rem;
+      text-align: center;
     }
   }
 

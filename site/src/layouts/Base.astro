@@ -117,6 +117,41 @@ const schema = {
         const va = (window as any).va;
         if (alvo && typeof va === "function") va("event", { name: alvo.dataset.evento });
       });
+
+      // Conteúdo surge subindo de leve conforme a pessoa rola (mesma ideia do portfólio antigo).
+      // Só esconde o que está abaixo da primeira tela; sem JS ou com "reduzir movimento", tudo aparece direto.
+      (() => {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+        const seletores = [
+          ".kicker", ".titulo-secao", ".texto-secao", ".cartao", ".servico", ".servicos-extra",
+          ".processo-titulo", ".processo-lista > li", ".sobre-paragrafos > *", ".avatar", ".trajetoria > li",
+          ".depoimento", ".painel", ".fato", ".ficha", ".conteudo > *", ".galeria",
+        ].join(",");
+        const io = new IntersectionObserver((entradas) => {
+          let ordem = 0;
+          entradas.forEach((entrada) => {
+            if (!entrada.isIntersecting) return;
+            const el = entrada.target as HTMLElement;
+            // Itens que entram juntos (ex.: cartões lado a lado) aparecem em cascata.
+            el.style.setProperty("--atraso", `${Math.min(ordem++ * 90, 450)}ms`);
+            el.classList.add("visivel");
+            io.unobserve(el);
+          });
+        }, { rootMargin: "0px 0px -8% 0px" });
+
+        document.querySelectorAll<HTMLElement>(seletores).forEach((el) => {
+          if (el.closest(".hero") || el.parentElement?.closest(".revelar")) return;
+          if (el.getBoundingClientRect().top < innerHeight * 0.92) return;
+          el.classList.add("revelar");
+          // Terminada a animação, o elemento volta ao normal (não atrapalha o hover dos cartões).
+          el.addEventListener("animationend", (e) => {
+            if (e.target !== el) return;
+            el.classList.remove("revelar", "visivel");
+            el.style.removeProperty("--atraso");
+          });
+          io.observe(el);
+        });
+      })();
     </script>
   </body>
 </html>

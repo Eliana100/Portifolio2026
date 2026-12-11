@@ -66,6 +66,25 @@
 }
 
 /* =========================================================
+   SURGIR AO ROLAR (classes colocadas pelo script em Base.astro)
+   ========================================================= */
+.revelar {
+  opacity: 0;
+}
+
+.revelar.visivel {
+  opacity: 1;
+  animation: surgir 700ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--atraso, 0ms) backwards;
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+/* =========================================================
    BASE
    ========================================================= */
 *,

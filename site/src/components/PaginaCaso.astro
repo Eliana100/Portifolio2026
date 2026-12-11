@@ -311,8 +311,15 @@ const links = [
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .ficha dl {
+      gap: 28px 24px;
+    }
+
+    /* Ferramentas em linha própria, separada do resto por uma linha fina */
     .ficha dl > div:last-child {
       grid-column: 1 / -1;
+      padding-top: 24px;
+      border-top: 1px solid var(--linha-grade);
     }
 
 

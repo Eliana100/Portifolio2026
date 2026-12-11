@@ -29,14 +29,13 @@ const texto = compacto ? txt.caso.ctaTexto : txt.contato.texto;
       <p class="painel-texto">{texto}</p>
 
       <div class="acoes">
-        <Botao href={linkWhatsapp(msgs.cliente)} externo icone="whatsapp" data-evento="whatsapp-cliente">
+        <Botao href={linkWhatsapp(msgs.cliente)} externo data-evento="whatsapp-cliente">
           {txt.contato.cliente.botao}
         </Botao>
         <Botao
           href={linkWhatsapp(msgs.recrutador)}
           externo
           variante="espelhado"
-          icone="whatsapp"
           data-evento="whatsapp-recrutador"
         >
           {txt.contato.recrutador.botao}
