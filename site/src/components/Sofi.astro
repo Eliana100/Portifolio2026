@@ -1,8 +1,10 @@
 ---
 /**
  * Sofi, a assistente do site: um balão rosa que a pessoa pode arrastar para qualquer lugar.
- * Responde perguntas prontas (src/i18n/sofi.ts), sem servidor e sem custo.
- * Pergunta digitada que ela não reconhece vira uma mensagem pronta no WhatsApp.
+ * - Perguntas frequentes (botões): respostas prontas de src/i18n/sofi.ts, na hora e sem custo.
+ * - Texto digitado: pergunta à IA (src/pages/api/sofi.ts, Google Gemini gratuito).
+ *   Se a IA falhar ou estiver sem chave, volta para as respostas prontas e, se nenhuma
+ *   servir, oferece mandar a pergunta para a Lili no WhatsApp.
  */
 import Icone from "./Icone.astro";
 import SofiMascote from "./SofiMascote.astro";
@@ -29,7 +31,39 @@ function resolver(destino: string) {
   return { href: destino, externo: /^https?:/.test(destino) };
 }
 
+// Botões que a IA pode sugerir embaixo da resposta (ids definidos em api/sofi.ts).
+const rotulosAcoes: Record<Idioma, Record<string, string>> = {
+  pt: {
+    "whatsapp-orcamento": "Pedir orçamento",
+    "whatsapp-vaga": "Falar sobre uma vaga",
+    curriculo: "Baixar currículo",
+    "#projetos": "Ver projetos",
+    "#servicos": "Ver serviços",
+    "#sobre": "Conhecer a Lili",
+    "#contato": "Contato",
+  },
+  en: {
+    "whatsapp-orcamento": "Request a quote",
+    "whatsapp-vaga": "Talk about a job",
+    curriculo: "Download resume",
+    "#projetos": "See projects",
+    "#servicos": "See services",
+    "#sobre": "Meet Lili",
+    "#contato": "Contact",
+  },
+};
+const acoesIA = Object.fromEntries(
+  Object.entries(rotulosAcoes[idioma])
+    .map(([id, rotulo]) => {
+      const r = resolver(id);
+      return r ? [id, { rotulo, ...r }] : null;
+    })
+    .filter((x): x is [string, { rotulo: string; href: string; externo: boolean }] => x !== null),
+);
+
 const dados = {
+  idioma,
+  acoesIA,
   saudacao: s.saudacao,
   maisPerguntas: s.maisPerguntas,
   naoSei: s.naoSei,
@@ -88,6 +122,7 @@ const dados = {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
     </form>
+    <p class="sofi-aviso">{s.avisoIA}</p>
   </section>
 
   <button
@@ -115,6 +150,8 @@ const dados = {
   type Acao = { rotulo: string; href: string; externo: boolean; evento?: string; baixar?: boolean };
   type Pergunta = { id: string; pergunta: string; palavras: string[]; resposta: string[]; acoes: Acao[] };
   type Dados = {
+    idioma: string;
+    acoesIA: Record<string, Acao>;
     saudacao: string[];
     maisPerguntas: string;
     naoSei: string[];
@@ -148,6 +185,7 @@ const dados = {
     let aberto = false;
     let iniciado = false;
     let ocupado = false;
+    const historico: { de: "sofi" | "pessoa"; texto: string }[] = [];
     let respondidas = new Set<string>();
 
     /* ---------- posição (arrastar para qualquer lugar) ---------- */
@@ -386,6 +424,22 @@ const dados = {
       ocupado = true;
       sugestoes.hidden = true;
       bolha(texto, "pessoa");
+
+      // Texto digitado: tenta a IA primeiro.
+      const ia = pergunta ? null : await perguntarIA(texto);
+      if (ia) {
+        historico.push({ de: "pessoa", texto });
+        for (const parte of ia.mensagens) {
+          await falar(parte);
+          historico.push({ de: "sofi", texto: parte });
+        }
+        mostrarAcoes(ia.acoes.map((id) => dados.acoesIA[id]).filter(Boolean));
+        await espera(250);
+        mostrarSugestoes();
+        ocupado = false;
+        return;
+      }
+
       const p = pergunta ?? encontrar(texto);
       if (p) {
         respondidas.add(p.id);
@@ -405,6 +459,27 @@ const dados = {
       await espera(250);
       mostrarSugestoes();
       ocupado = false;
+    }
+
+    async function perguntarIA(texto: string): Promise<{ mensagens: string[]; acoes: string[] } | null> {
+      const digitando = modeloDigitando.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      mensagens.append(digitando);
+      rolarFim();
+      try {
+        const resp = await fetch("/api/sofi", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idioma: dados.idioma, texto, historico }),
+          signal: AbortSignal.timeout(30000),
+        });
+        if (!resp.ok) return null;
+        const r = await resp.json();
+        return Array.isArray(r.mensagens) && r.mensagens.length ? { mensagens: r.mensagens, acoes: r.acoes ?? [] } : null;
+      } catch {
+        return null;
+      } finally {
+        digitando.remove();
+      }
     }
 
     form.addEventListener("submit", (e) => {
@@ -865,6 +940,14 @@ const dados = {
   .sofi-chips :global(.chip:active) {
     transform: translateY(3px);
     box-shadow: 0 0 0 var(--rosa);
+  }
+
+  .sofi-aviso {
+    padding: 0 16px 10px;
+    color: var(--texto-fraco);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    text-align: center;
   }
 
   /* ---------- campo ---------- */

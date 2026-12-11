@@ -35,6 +35,7 @@ export const sofi: Record<
     digitando: string;
     naoSei: string[];
     naoSeiAcao: string;
+    avisoIA: string;
     mensagemWhatsapp: string;
     perguntas: PerguntaSofi[];
   }
@@ -42,6 +43,7 @@ export const sofi: Record<
   pt: {
     nome: "Sofi",
     papel: "Assistente da Lili",
+    avisoIA: "Respostas digitadas usam IA (Google Gemini) e podem errar. Não envie dados pessoais.",
     abrir: "Abrir conversa com a Sofi, assistente da Lili",
     fechar: "Fechar conversa",
     arrastar: "Arraste para mudar a Sofi de lugar",
@@ -155,6 +157,7 @@ export const sofi: Record<
   en: {
     nome: "Sofi",
     papel: "Lili's assistant",
+    avisoIA: "Typed answers use AI (Google Gemini) and may be wrong. Please don't share personal data.",
     abrir: "Open chat with Sofi, Lili's assistant",
     fechar: "Close chat",
     arrastar: "Drag to move Sofi around",

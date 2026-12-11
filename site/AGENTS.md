@@ -194,11 +194,22 @@ WebP em `src/assets/projetos/<slug>/` e adicione na galeria:
 
 ## 7. Sofi (assistente)
 
-- Só **respostas prontas** (sem IA, sem servidor, sem custo — decisão dela). As falas ficam em
-  `src/i18n/sofi.ts`: cada pergunta tem `pergunta`, `palavras` (para reconhecer o que a pessoa
-  digita, sem acento) e `resposta`, mais `acoes` (`whatsapp-vaga`, `whatsapp-orcamento`,
-  `curriculo`, `#ancora` ou URL).
-- Pergunta não reconhecida → oferece mandar a pergunta para a Lili no WhatsApp, já escrita.
+- **Botões de perguntas frequentes:** respostas prontas de `src/i18n/sofi.ts` (cada pergunta tem
+  `pergunta`, `palavras` sem acento, `resposta` e `acoes`: `whatsapp-vaga`, `whatsapp-orcamento`,
+  `curriculo`, `#ancora` ou URL). Instantâneas e sem custo.
+- **Texto digitado:** vai para `src/pages/api/sofi.ts` (função na Vercel, decidido em 2026-12-11),
+  que chama o **Google Gemini** (plano gratuito). A chave fica em `GEMINI_API_KEY` nas variáveis de
+  ambiente da Vercel (nunca no código); `GEMINI_MODELO` troca o modelo se o Google aposentar o atual.
+  O conhecimento dela é montado na hora a partir de `ui.ts`, `sofi.ts`, `config.ts` e dos projetos:
+  atualize o site e ela já sabe. Tom: geração Z educada, estilo Duolingo, meme com moderação e
+  sem meme em pergunta séria de recrutador. Não pode inventar fatos.
+- Proteções: só aceita pedidos do próprio site, 500 caracteres por mensagem, 20 mensagens por IP a
+  cada 10 min, últimas 8 mensagens como contexto.
+- **Sem chave, limite gratuito esgotado ou erro da IA:** volta sozinha para as respostas prontas
+  (palavras-chave) e, se nada servir, oferece mandar a pergunta para a Lili no WhatsApp.
+- O site continua estático; só `/api/sofi` roda no servidor (`adapter: vercel()` em `astro.config.mjs`).
+  Para testar a IA localmente: crie `site/.env` com `GEMINI_API_KEY=...` e rode `npm run dev`
+  (`astro preview` não roda a função).
 - Convite aparece 6 s depois de entrar, uma vez por sessão (`sessionStorage`). Posição arrastada
   fica em `localStorage` (`sofi-posicao`).
 - Mascote atual é provisório (`SofiMascote.astro`). Para trocar por imagem, substitua o SVG por

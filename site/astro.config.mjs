@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import vercel from "@astrojs/vercel";
 import removerSecoesVazias from "./src/lib/remover-secoes-vazias.mjs";
 
 export default defineConfig({
@@ -21,6 +22,8 @@ export default defineConfig({
   markdown: {
     rehypePlugins: [removerSecoesVazias],
   },
+  // Site estático; só /api/sofi roda no servidor da Vercel (guarda a chave do Gemini).
+  adapter: vercel({ maxDuration: 30 }),
   integrations: [
     sitemap({
       i18n: { defaultLocale: "pt", locales: { pt: "pt-BR", en: "en" } },
