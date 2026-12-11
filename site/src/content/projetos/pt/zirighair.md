@@ -7,8 +7,8 @@ papel: Designer de identidade visual
 equipe: Projeto individual
 area: design
 stack: [Figma, Identidade visual, Manual de marca, Social media]
-capa: ../../../assets/projetos/zirighair/capa.webp
-capaAlt: Capa de celular marrom com o logotipo Zirig Hair em laranja e uma faixa com o padrão gráfico da marca.
+capa: ../../../assets/projetos/zirighair/stories.webp
+capaAlt: Três posts de feed do Instagram da Zirig Hair em mockup, com modelos de tranças e a paleta marrom e laranja da marca.
 galeria:
   - src: ../../../assets/projetos/zirighair/elementos-visuais.webp
     alt: "Elementos visuais da marca: pente garfo, espiral, coroa e cabelo afro, com o significado de cada um e a paleta de cores."
@@ -21,9 +21,9 @@ galeria:
   - src: ../../../assets/projetos/zirighair/caderneta.webp
     alt: Caderneta com o padrão gráfico da marca.
   - src: ../../../assets/projetos/zirighair/stories.webp
-    alt: Modelos de stories para Instagram da Zirig Hair.
+    alt: Três posts de feed do Instagram da Zirig Hair em mockup, com modelos de tranças e a paleta marrom e laranja.
   - src: ../../../assets/projetos/zirighair/instagram.webp
-    alt: Grade de posts do Instagram da Zirig Hair.
+    alt: "Perfil do Instagram da Zirig Hair: antes, uma bio confusa e cheia de emojis; depois, bio organizada, destaques com ícones da marca e grade de posts."
 links: {}
 ordem: 3
 ---

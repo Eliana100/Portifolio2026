@@ -6,8 +6,8 @@ papel: Brand identity designer
 equipe: Solo project
 area: design
 stack: [Figma, Brand identity, Brand guidelines, Social media]
-capa: ../../../assets/projetos/zirighair/capa.webp
-capaAlt: Brown phone case with the Zirig Hair logo in orange and a strip with the brand's graphic pattern.
+capa: ../../../assets/projetos/zirighair/stories.webp
+capaAlt: Three Zirig Hair Instagram feed posts in a mockup, with braided-hair models and the brand's brown and orange palette.
 galeria:
   - src: ../../../assets/projetos/zirighair/elementos-visuais.webp
     alt: "Brand visual elements: afro pick, spiral, crown and afro hair, with the meaning of each one and the color palette."
@@ -20,9 +20,9 @@ galeria:
   - src: ../../../assets/projetos/zirighair/caderneta.webp
     alt: Notebook with the brand pattern.
   - src: ../../../assets/projetos/zirighair/stories.webp
-    alt: Instagram story templates for Zirig Hair.
+    alt: Three Zirig Hair Instagram feed posts in a mockup, with braided-hair models and the brown and orange palette.
   - src: ../../../assets/projetos/zirighair/instagram.webp
-    alt: Zirig Hair Instagram post grid.
+    alt: "Zirig Hair Instagram profile: before, a cluttered bio full of emojis; after, an organized bio, highlights with brand icons and the post grid."
 links: {}
 ordem: 3
 ---

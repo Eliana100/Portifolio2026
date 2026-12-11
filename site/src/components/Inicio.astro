@@ -6,7 +6,7 @@ import Contato from "./Contato.astro";
 import Icone from "./Icone.astro";
 import foto from "../assets/pessoal/foto.webp";
 import avatar from "../assets/pessoal/avatar.webp";
-import { depoimento } from "../config";
+import { depoimento, pessoa } from "../config";
 import { t, type Idioma } from "../i18n/ui";
 import { destacar, projetosPorIdioma, urlCurriculo, urlProjeto } from "../i18n/utils";
 
@@ -36,8 +36,8 @@ const sobraUm = projetos.filter((p) => !p.data.destaque).length % 2 === 1;
               {txt.hero.baixarCurriculo}
             </Botao>
           ) : (
-            <Botao href="#contato" variante="espelhado">
-              {txt.nav.contato}
+            <Botao href={pessoa.github} variante="espelhado" icone="github" externo data-evento="github">
+              {txt.hero.verGithub}
             </Botao>
           )
         }

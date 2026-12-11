@@ -42,7 +42,12 @@ const meta = [d.ano, d.tipo].filter(Boolean).join(" · ");
       <a href={url} class="cartao-link">{d.titulo}</a>
     </Titulo>
     <p class="cartao-resumo">{d.resumo}</p>
-    <p class="stack"><span class="visualmente-oculto">{txt.caso.stack}: </span>{d.stack.slice(0, 4).join(" · ")}</p>
+    <p class="stack">
+      <span class="visualmente-oculto">{txt.caso.stack}: </span>
+      {d.stack.slice(0, 4).map((item, i) => (
+        <>{i > 0 && <span class="separador" aria-hidden="true"> · </span>}<span class="ferramenta">{item}</span></>
+      ))}
+    </p>
     <div class="cartao-rodape">
       <span class="link-seta" aria-hidden="true">
         {txt.projetos.verCase} <span aria-hidden="true">→</span>
@@ -157,6 +162,12 @@ const meta = [d.ano, d.tipo].filter(Boolean).join(" · ");
 
   .stack {
     margin-top: 4px;
+  }
+
+  /* Ferramentas em rosa; os "·" ficam no cinza para separar sem competir. */
+  .ferramenta {
+    color: var(--rosa-texto);
+    font-weight: 500;
   }
 
   .cartao-rodape {

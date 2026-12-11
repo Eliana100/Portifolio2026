@@ -38,6 +38,7 @@ export const ui = {
       texto:
         "Sou Eliana Silva, desenvolvedora front-end com formação em design de interfaces. Estudo Engenharia de Software e hoje sou Jovem Aprendiz no time de Platform Engineering da Serasa.",
       verProjetos: "Ver projetos",
+      verGithub: "Ver GitHub",
       baixarCurriculo: "Baixar currículo",
       fotoAlt: "Eliana Silva, em foto preto e branco sobre fundo rosa",
     },
@@ -198,6 +199,7 @@ export const ui = {
       texto:
         "I'm Eliana Silva, a front-end developer with a background in interface design. I study Software Engineering and currently work as a Young Apprentice on Serasa's Platform Engineering team.",
       verProjetos: "See projects",
+      verGithub: "See GitHub",
       baixarCurriculo: "Download resume",
       fotoAlt: "Eliana Silva in a black and white photo on a pink background",
     },
